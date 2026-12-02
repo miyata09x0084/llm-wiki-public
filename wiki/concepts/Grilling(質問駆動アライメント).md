@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-08-25
 tags: [技術, LLM, AIエージェント]
 sources: ["raw/github.com mattpocock skills (2026-07-16取得).md"]
 ---
@@ -32,3 +32,7 @@ sources: ["raw/github.com mattpocock skills (2026-07-16取得).md"]
 - **この Wiki の ingest 手順2(要点をユーザーと議論し強調点の指示を受ける)は grilling の縮小版**。ただし現運用は一括の選択式質問で済ませており、Pocock 流では「複数質問の同時提示は混乱を招く」と逆の立場。したがって、深い設計判断(スキーマ変更・新 topic の切り方)では一問一答式に切り替える価値がある
 - **推奨回答添付ルールは即転用可能**。質問時に必ず推奨案を先頭に置く(この Wiki の AskUserQuestion 運用では既に "(Recommended)" 表記が対応)
 - **[[AIネイティブ価値探索基盤]] の仮説バックログの精査に適用できる**。仮説を実験に落とす前に grilling セッションで決定木を潰せば、実験設計のズレを前倒しで発見できる
+
+## 関連
+
+- [[Wayfinder(決定駆動プランニング)]] — 大型計画側の相方。decision ticket(未決定事項のチケット)の解決に grilling の一問一答を使う

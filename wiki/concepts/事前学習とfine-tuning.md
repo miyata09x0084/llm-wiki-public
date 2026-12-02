@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-08-25
 tags: [技術, LLM]
 sources: ["raw/2026-07-16-bert-arxiv-1810.04805.pdf", "raw/2026-07-16-gpt3-arxiv-2005.14165.pdf"]
 ---
@@ -40,7 +40,7 @@ sources: ["raw/2026-07-16-bert-arxiv-1810.04805.pdf", "raw/2026-07-16-gpt3-arxiv
 | タスク特化の費用 | データセット構築+学習ジョブ | プロンプトを書くだけ |
 | GPT-3 が挙げた弱点 | タスク毎の大規模ラベルデータが要る、狭い分布への過適合で分布外に弱い | fine-tuned SOTA には届かないタスクも残る |
 
-ただし fine-tuning が消えたわけではない。リスト#8 InstructGPT は fine-tuning の一種(RLHF)で「指示に従う」能力を後付けする — **汎用能力はプロンプトで引き出し、振る舞いの整形は fine-tune で行う**分業へ落ち着いていく(#8 ingest 後に更新)。
+ただし fine-tuning が消えたわけではない。[[InstructGPT (2022)]] は fine-tuning の一種([[RLHF]])で「指示に従う」能力を後付けする — **汎用能力はプロンプトで引き出し、振る舞いの整形は fine-tune で行う**分業が確立した(1.3B が 175B GPT-3 に選好で勝ち、必要計算量は事前学習の2%未満)。
 
 ## 関連
 

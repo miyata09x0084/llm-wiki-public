@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-07-15
-updated: 2026-07-15
+updated: 2026-08-25
 tags: [技術, Web開発, Next.js, React]
 sources: ["raw/nextjsjp.org ServerコンポーネントとClientコンポーネント (2026-07-15取得).md"]
 ---
@@ -21,3 +21,7 @@ sources: ["raw/nextjsjp.org ServerコンポーネントとClientコンポーネ�
 ## 重要 API
 
 `'use client'`, RSC Payload, ハイドレーション, `use` フック, `server-only`, `client-only`, `NEXT_PUBLIC_`
+
+## 関連
+
+- [[Server Actions]] — 表示(本ページ)と対になるデータ更新側。詳細は [[nextjsjp.org データの更新]]

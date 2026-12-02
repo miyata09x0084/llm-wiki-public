@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-15
-updated: 2026-07-15
+updated: 2026-08-25
 tags: [技術, Web開発, Next.js]
 sources: ["raw/nextjsjp.org Cache Components (2026-07-15取得).md", "raw/nextjsjp.org Next.js 16アップグレードガイド (2026-07-15取得).md"]
 ---
@@ -15,7 +15,7 @@ sources: ["raw/nextjsjp.org Cache Components (2026-07-15取得).md", "raw/nextjs
 | | 従来(〜v15) | Cache Components(v16) |
 |--|--|--|
 | デフォルト | 静的(ビルド時プリレンダー) | **動的**(リクエスト時レンダー) |
-| キャッシュ | 暗黙的(fetch 自動キャッシュ等) | **明示的**(`use cache` を書いた所だけ) |
+| キャッシュ | 暗黙的(v14 以前は fetch 自動キャッシュ。v15 でデフォルト非キャッシュ化) | **明示的**(`use cache` を書いた所だけ) |
 | PPR | 実験フラグ | 標準動作(静的シェル + 動的ストリーミング) |
 
 「知らないうちにキャッシュされていた」事故を無くし、キャッシュを**opt-in**にするのが設計思想。

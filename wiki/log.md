@@ -127,3 +127,51 @@ CLAUDE.md からルール5「温度感」をユーザー指示で削除し、6�
 チャットでの「発想の源は?」への回答を [[LLM Wikiパターン]] に系譜セクションとして統合。
 Memex(1945)→Wiki/Wikipedia→PKMブーム→Karpathyの転回(保守労働のボトルネック特定)の4段階。index.md 更新。
 
+## [2026-08-25] lint | 全50ページ点検 — 矛盾1・表記ゆれ1・リンク欠落4を修正
+
+構造面(index整合・frontmatter・完全孤立ページ)は問題ゼロ。fetch デフォルトキャッシュの記述矛盾を解消([[Cache Components]] の表を v14/v15 で精緻化)、revalidateTag 表記を統一。
+相互リンク追加: nextjsjp.org→トップページ(準孤立解消)、データの取得→[[Cache Components]]、[[Grilling(質問駆動アライメント)]]→Wayfinder(逆リンク)、ServerコンポーネントとClientコンポーネント→[[Server Actions]]。
+未対応の提案: 赤リンク [[スケーリング則]](5ページ)/[[RLHF]](2ページ)は論文リスト #4・#8 の ingest で解消予定。Wiseman entity ページは見送り。
+
+## [2026-08-25] ingest | Scaling Laws (arXiv:2001.08361)
+
+リスト#4(本文19ページ、/loop によるバッチモード・機構重視デフォルト)。赤リンクだった[[スケーリング則]]を概念ページ化し、5ページからの参照が解決。
+作成: sources/Scaling Laws (2020)、concepts/スケーリング則。
+更新: topics/LLMの原理(第3段前半を執筆+「現在地」見出しと表のズレを修正)、answers/論文リスト(#4→✅)、index.md
+
+## [2026-08-25] ingest | Chinchilla (arXiv:2203.15556)
+
+リスト#5(本文15ページ、/loop バッチモード・機構重視)。#4 で立てた⚠️後日談フラグ2箇所(Scaling Laws・スケーリング則)を「解決済の矛盾」として更新。
+作成: sources/Chinchilla (2022)(Kaplan 誤りの機構=LRスケジュール固定バイアス、3手法の一致、20トークン/パラメータ)。
+更新: concepts/スケーリング則(配分則を上書き)、topics/LLMの原理(第3段の配分確定)、answers/論文リスト(#5→✅)、index.md
+
+## [2026-08-25] ingest | Emergent Abilities (arXiv:2206.07682)
+
+リスト#6(TMLR 版本文11ページ、/loop バッチモード・機構重視)。#7 と論争ペアのため、概念ページは⚠️フラグ付きで先行作成し #7 で統合予定。
+作成: sources/Emergent Abilities (2022)、concepts/創発(Emergent Abilities)(指標マスク説=#7 論争の種を明記)。
+更新: topics/LLMの原理(第3段後半に創発を追加)、answers/論文リスト(#6→✅)、index.md
+
+## [2026-08-25] ingest | Are Emergent Abilities a Mirage (arXiv:2304.15004)
+
+リスト#7(本文9ページ+付録、/loop バッチモード・機構重視)。#6 との論争を concepts/創発 に対照表で統合し、⚠️フラグ3箇所を解決(結論: 未決着だが蜃気楼側の証拠が厚い)。
+作成: sources/Are Emergent Abilities a Mirage (2023)(Accuracy≈p^L の数理モデル、92%が2指標、視覚での人為誘発)。
+更新: concepts/創発(論争対照表)、sources/Emergent Abilities (2022)、topics/LLMの原理(第3段完了)、answers/論文リスト(#7→✅)、index.md
+
+## [2026-08-25] ingest | InstructGPT (arXiv:2203.02155)
+
+リスト#8(本文20ページ、/loop バッチモード・機構重視)。最後の赤リンク [[RLHF]] を概念ページ化して解決。事前学習とfine-tuning の保留フラグ(#8 ingest 後に更新)も解決。
+作成: sources/InstructGPT (2022)(3段パイプラインの分業機構、RM 損失=選好の対数オッズ、alignment tax と PPO-ptx)、concepts/RLHF。
+更新: topics/LLMの原理(第4段を執筆)、concepts/事前学習とfine-tuning、concepts/創発、sources/Emergent Abilities (2022)、answers/論文リスト(#8→✅)、index.md
+
+## [2026-08-25] ingest | Chain-of-Thought (arXiv:2201.11903)
+
+リスト#9(本文9ページ、/loop バッチモード・機構重視)。第5段(推論)を執筆、5段の因果が全段揃った(総集編 #10 を残すのみ)。
+作成: sources/Chain-of-Thought (2022)(アブレーション消去法=式でも計算量でも知識活性化でもなく逐次分解が効く)、concepts/Chain-of-Thought。
+更新: topics/LLMの原理(第5段を執筆)、answers/論文リスト(#9→✅)、index.md
+
+## [2026-08-25] ingest | Llama 3 (arXiv:2407.21783) — コア10本 完走
+
+リスト#10・最終回(本文18ページ=概要・事前学習・事後学習を精読、評価章は概要のみ。/loop バッチモード・機構重視)。
+作成: sources/Llama 3 (2024)(3レバー、データ整備工程、α=0.53 で Chinchilla 追認、PPO→DPO)。
+更新: topics/LLMの原理(総集編セクション=5段×Llama 3 実装の対応表。**コア10本の ingest 完了**)、concepts/RLHF(DPO 後日談)、concepts/スケーリング則(実務の現在形)、answers/論文リスト(#10→✅)、index.md
+/loop での連続 ingest(#4〜#10、7本)はこれで終了。拡張12本は必要時に個別 ingest する。
