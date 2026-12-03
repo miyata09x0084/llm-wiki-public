@@ -1,31 +1,64 @@
 ---
 type: entity
 created: 2026-07-15
-updated: 2026-07-15
+updated: 2026-12-02
 tags: [技術, Web開発, Next.js, ビルドツール]
 sources: ["raw/nextjsjp.org Turbopack (2026-07-15取得).md"]
 ---
 
 # Turbopack
 
-Vercel 製の Rust 実装インクリメンタルバンドラー。[[Next.js]] 16.0.0 で **dev / build 両方のデフォルトバンドラー**になった。
+> **要するに何?** — 大量のプログラム部品を束ねてブラウザ用にまとめる道具で、Vercel 社が作っている。変わった所だけをやり直すので速い。Web サイトの枠組み [[Next.js]] の version 16 から、開発中も公開用の組み立て時も標準の道具になった。
 
-## 特徴
+```mermaid
+flowchart LR
+  A["① 書いたプログラム"] --> T["② Turbopack<br>(version 16 の標準)"]
+  T --> B["③ ブラウザ用・サーバー用の<br>まとまり"]
+  A -.->|"指定すれば"| W["④ 従来の道具<br>(webpack)"]
+  W -.-> B
+```
 
-- 高速化の仕組み: 統一グラフ、開発時バンドル、関数レベルの結果キャッシュ、レイジーバンドリング
-- CSS は Lightning CSS で処理。Babel 設定ファイルがあれば自動で Babel を使用(v16 以降)
-- webpack に戻すには `--webpack` フラグ
+## どんな道具なの?(図②)
 
-## webpack とのギャップ(移行時の注意)
+プログラム部品を束ねる道具(バンドラー)のうち、変わった所だけをやり直すもの(インクリメンタル)である。Rust という高速な言語で書かれている。[[Next.js]] 16.0.0 で、開発中と公開用の組み立て時の両方で既定の道具になった。
 
-- webpack プラグイン非対応(ローダーは `turbopack.rules` で対応)
-- `~` チルダ Sass インポート非対応、`sassOptions.functions` 非対応
-- CSS モジュールの順序挙動が異なる
-- Inner Graph Optimization 未実装(バンドルサイズに影響しうる)
+## なぜ速いの?
 
-## 実験的機能
+作業を減らす工夫が4つある。
+- 統一グラフ — ブラウザ用とサーバー用の部品の関係を1つの図で管理する
+- 開発時バンドル — 開発中も束ねて扱う
+- 結果の作り置き — 一度やった計算は関数単位まで覚えておく
+- 遅延バンドル(レイジーバンドリング)— 実際に要求されたものだけを束ねる
 
-- ファイルシステムキャッシュ(ベータ): `experimental.turbopackFileSystemCacheForDev` / `ForBuild`
-- デバッグ: `NEXT_TURBOPACK_TRACING=1`
+## 見た目の指定や変換の設定はどう扱われるの?
 
-出典: [[nextjsjp.org Turbopack]]、[[nextjsjp.org Next.js 16アップグレードガイド]]
+基本は自動で、設定は要らない。画面の見た目の指定(CSS)は Lightning CSS という道具で処理する。プログラムの変換道具(Babel)の設定ファイルがあれば、version 16 以降は自動で Babel を使う。
+
+## 従来の道具には戻せるの?(図④)
+
+戻せる。従来の道具(webpack)を使うには、コマンドに `--webpack` を付ける。
+
+## webpack の拡張の仕組みは使えるの?
+
+一部だけ使える。webpack の拡張機能(プラグイン)には未対応である。ファイルの変換処理(ローダー)には対応し、設定(`turbopack.rules`)で指定する。
+
+## 見た目の指定まわりで、webpack と何が違うの?
+
+差は3つある。
+- CSS を書きやすくした言語(Sass)で、`~`(チルダ)から始まる読み込みに未対応
+- Sass の自作関数の指定(`sassOptions.functions`)に未対応
+- 部品ごとの CSS(CSS モジュール)の適用順が異なる場合がある
+
+## 出来上がるまとまりの大きさに影響はあるの?
+
+ありうる。使わない部分を細かく削る最適化(Inner Graph Optimization)が未実装だからである。
+
+## 試験中の機能はあるの?
+
+2つある。
+- 結果をディスクに残して再利用する機能(ファイルシステムキャッシュ、ベータ版)— `experimental.turbopackFileSystemCacheForDev` / `ForBuild`
+- 不具合調査用の記録 — `NEXT_TURBOPACK_TRACING=1`
+
+## 関連
+
+[[Next.js]] / [[nextjsjp.org Turbopack]] / [[nextjsjp.org Next.js 16アップグレードガイド]]

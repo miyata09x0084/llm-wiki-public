@@ -1,27 +1,63 @@
 ---
 type: source
 created: 2026-07-15
-updated: 2026-08-25
+updated: 2026-12-02
 tags: [技術, Web開発, Next.js]
 sources: ["raw/nextjsjp.org データの取得 (2026-07-15取得).md"]
 ---
 
 # nextjsjp.org データの取得
 
-[[Next.js]] におけるデータフェッチングのドキュメント。
+> **要するに何?** — Web サイトの枠組み [[Next.js]] で、画面に出すデータをどこでどう取ってくるかの説明である。基本はサーバー側で直接取りに行き、同じ取得は1回にまとめ、遅いデータは届いた順に画面へ流し込む。
 
-## 要点
+```mermaid
+flowchart LR
+  A["① サーバーだけで動く部品が<br>データを直接取る"] --> C["③ 同じ取得は<br>1回にまとめる"]
+  B["② ブラウザでも動く部品は<br>サーバーから受け取る"] --> C
+  C --> D["④ 遅い部分は<br>届いた順に表示"]
+```
 
-- Server Components では `fetch` API または ORM / DB クエリを直接 await。`fetch` レスポンスはデフォルト非キャッシュ
-- Client Components ではサーバーからプロミスを props で渡し React の `use` フックでストリーミング取得、または SWR / React Query
-- リクエスト重複排除: リクエストメモ化(同一 URL + オプションの GET/HEAD を1リクエストに統合)、データキャッシュ(`cache: 'force-cache'`)、ORM には React `cache` 関数
-- ストリーミングは `loading.js`(ページ全体)か `<Suspense>`(細粒度)の2方式。⚠️ `cacheComponents`([[Cache Components]] の有効化フラグ)が有効であることが前提との警告あり
-- パターン例: 順次データ取得(Suspense でブロック回避)、並行取得(`Promise.all`)、事前読み込み(`preload` + `void` + `server-only`)
+## サーバー側ではどう取るの?(図①)
 
-## 重要 API
+サーバーだけで動く部品(Server Component)の中で、データ取得の関数(`fetch`)やデータベースの問い合わせを直接「待って」使う。`fetch` の結果は、既定では作り置き(キャッシュ)されない。
 
-`fetch`, `use` フック, SWR, React `cache`, `loading.js`, `<Suspense>`, `Promise.all`, `preload`, `server-only`
+## ブラウザ側ではどう取るの?(図②)
 
-## 取得ノート
+ブラウザでも動く部品(Client Component)では2通りある。
+- サーバーから「後で届く値」を渡してもらい、受け取る関数(`use` フック)で取り出す
+- ブラウザ用のデータ取得ライブラリ(SWR / React Query)を使う
 
-WebFetch では全文転記できず、curl + HTML→Markdown 変換で取得。図5点は画像 URL 取得不可のため alt 文の注記に置換済み。
+## 同じデータを何度も取りに行かないの?(図③)
+
+行かない。同じ URL・同じ指定でデータを読むだけの要求(GET / HEAD)は、1回の要求に統合される(リクエストメモ化)。
+
+## 取った結果は取っておけるの?(図③)
+
+取っておける。
+- `fetch` に `cache: 'force-cache'` を指定すると、結果が作り置きされる(データキャッシュ)
+- データベースの部品(ORM)など `fetch` 以外の取得は、React の `cache` 関数でまとめる
+
+## 遅いデータはどう見せるの?(図④)
+
+出来た部分から順に送る(ストリーミング)。方法は2つで、ページ全体に読み込み中の表示を出すファイル(`loading.js`)か、部分ごとに仮表示を出す枠(`<Suspense>`)である。
+
+## この説明には前提があるの?
+
+ある。⚠️ 原典のストリーミングの節の冒頭に、「以下の内容は有効化フラグ `cacheComponents`([[Cache Components]] を有効にする設定)が有効であることを前提とする」との警告が付いている。このフラグは Next.js 15 の試験版(canary)で導入された。
+
+## どんな取り方の型があるの?
+
+3つの型が紹介されている。
+- 順番に取る — 前の結果が要る場合。`<Suspense>` で囲み、画面全体が止まらないようにする
+- 同時に取る — 複数の取得をまとめて待つ関数(`Promise.all`)を使う
+- 先に取り始めておく — 取得を始めるだけの関数(`preload`)を `void` 付きで呼んで待たずに開始し、サーバー専用の印(`server-only`)でブラウザへの混入を防ぐ
+
+## この取り込みに欠けはあるの?
+
+図が欠けている。ページ取得の道具(WebFetch)では全文を写せず、ページを直接ダウンロードし(curl)、文書の形式に変換した(HTML→Markdown)。図5点は画像の URL が取れなかったため、図の説明文の注記に置き換えてある。
+
+## 関連
+
+[[Next.js]] / [[React Server Components]] / [[Cache Components]] / [[nextjsjp.org キャッシングと再検証]]
+
+コード上の名前(索引): `fetch`, `use` フック, SWR, React `cache`, `loading.js`, `<Suspense>`, `Promise.all`, `preload`, `server-only`

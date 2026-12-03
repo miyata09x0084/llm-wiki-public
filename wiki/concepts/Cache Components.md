@@ -1,39 +1,69 @@
 ---
 type: concept
 created: 2026-07-15
-updated: 2026-08-25
+updated: 2026-12-02
 tags: [技術, Web開発, Next.js]
 sources: ["raw/nextjsjp.org Cache Components (2026-07-15取得).md", "raw/nextjsjp.org Next.js 16アップグレードガイド (2026-07-15取得).md"]
 ---
 
 # Cache Components
 
-[[Next.js]] 16 の新しいキャッシュ・レンダリングモデル。実験的だった Partial Prerendering(PPR)と `use cache` を統合し、`cacheComponents: true` で有効化する。`experimental_ppr` / `dynamicIO` は削除され、これに一本化された。
+> **要するに何?** — Web サイトの枠組み [[Next.js]] の version 16 で入った、「どこを作り置きするか」の決め方である。何もしなければ毎回作り直し、作り置きしたい所だけに自分で印を付ける。「知らないうちに古い画面が出ていた」という事故をなくすための方針転換である。
 
-## パラダイム転換
+```mermaid
+flowchart LR
+  P["ページ"] --> A["① 何もしない部分<br>= 毎回作る"]
+  P --> B["② 遅い部分<br>= 仮表示の後に流し込む"]
+  P --> C["③ 印を付けた部分<br>= 作り置き"]
+  C --> D["④ 古くなったら<br>名札で作り直させる"]
+```
+
+## 何をする仕組みなの?
+
+作り置き(キャッシュ)と画面の作り方をまとめて決める、Next.js 16 の新しい仕組み(Cache Components)である。中身は、試験段階だった2つの仕組みの統合である。
+- 動かない外枠を先に作り置きし、変わる部分を後から流し込む方式(Partial Prerendering、PPR)
+- 作り置きしたい所に付ける印(`use cache`)
+
+## どうやって有効にするの?
+
+設定で `cacheComponents: true` を指定する。以前の試験用スイッチ(`experimental_ppr`・`dynamicIO`)は削除され、この1つに一本化された。
+
+## 従来と何が変わったの?(図①③)
+
+「既定は事前に作る・作り置きは暗黙」から、「既定は毎回作る・作り置きは明示」へ逆転した。
 
 | | 従来(〜v15) | Cache Components(v16) |
 |--|--|--|
-| デフォルト | 静的(ビルド時プリレンダー) | **動的**(リクエスト時レンダー) |
-| キャッシュ | 暗黙的(v14 以前は fetch 自動キャッシュ。v15 でデフォルト非キャッシュ化) | **明示的**(`use cache` を書いた所だけ) |
-| PPR | 実験フラグ | 標準動作(静的シェル + 動的ストリーミング) |
+| 既定の作り方 | 事前に作る(組み立て時) | **毎回作る**(アクセス時) |
+| 作り置き | 暗黙。v14 までデータ取得の関数(`fetch`)の結果を自動で作り置き、v15 で既定は作り置きなしに変更 | **明示**。`use cache` を書いた所だけ |
+| PPR | 試験用スイッチ | 標準の動き(外枠を先に出し、変わる部分を後から流し込む) |
 
-「知らないうちにキャッシュされていた」事故を無くし、キャッシュを**opt-in**にするのが設計思想。
+## なぜ作り置きを明示にしたの?
 
-## 3つの制御ツール
+「知らないうちに作り置きされていた」事故をなくすためである。作り置きを、自分で選んだ所だけに効かせる(opt-in)ことが設計の考え方である。
 
-1. ランタイムデータ(`cookies` / `headers` / `searchParams`)→ `<Suspense>` 境界で包む
-2. 動的データ(`fetch` / DB)→ 同じく `<Suspense>` でストリーミング
-3. キャッシュしたい部分 → `use cache` ディレクティブ + `cacheLife`(期間)+ `cacheTag`(タグ)
+## 変わる部分はどう扱うの?(図②)
 
-## 再検証 API
+読み込み中の仮表示を出す枠(`<Suspense>`)で囲み、出来た部分から順に送る(ストリーミング)。対象は2種類ある。
+- 利用者ごとに変わる要求の情報(`cookies` / `headers` / `searchParams`)
+- 外部やデータベースから取るデータ(`fetch` / DB)
 
-- `updateTag` — 即時期限切れ(Server Action 専用、read-your-own-writes)
-- `revalidateTag(tag, 'max')` — stale-while-revalidate(推奨)
-- 従来の `dynamic` / `revalidate` / `fetchCache` ルートセグメント設定は不要化
+## 作り置きしたい部分はどう書くの?(図③)
 
-## 制約
+`use cache` を書き、期間と名札を付ける。作り置きの期間は `cacheLife`、作り直しの目印にする名札は `cacheTag` で指定する。
 
-- Edge Runtime 非対応
+## 自分の変更をすぐ反映させるには?(図④)
 
-出典: [[nextjsjp.org Cache Components]]、[[nextjsjp.org Next.js 16アップグレードガイド]]。[[Server Actions]] と密接に連携。
+`updateTag` で即座に期限切れにする。画面から直接呼べるサーバー側の更新処理([[Server Actions]])の中でだけ使える。自分が書いた内容をすぐ読めるようにする用途(read-your-own-writes)のためにある。
+
+## 急がない作り直しはどうするの?(図④)
+
+`revalidateTag(tag, 'max')` を使う(推奨)。古いものを返しつつ裏で作り直す動き(stale-while-revalidate)である。
+
+## 従来の設定や実行環境はどうなるの?
+
+ページ単位の設定(`dynamic` / `revalidate` / `fetchCache`)は不要になった。サーバーの代わりに利用者の近くの拠点で動かす実行環境(Edge Runtime)には対応しない。
+
+## 関連
+
+[[Next.js]] / [[Server Actions]](更新後の作り直しで密接に連携)/ [[nextjsjp.org Cache Components]] / [[nextjsjp.org Next.js 16アップグレードガイド]] / [[nextjsjp.org キャッシングと再検証]]

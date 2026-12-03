@@ -1,23 +1,44 @@
 ---
 type: source
 created: 2026-07-15
-updated: 2026-07-15
+updated: 2026-12-02
 tags: [技術, Web開発, Next.js]
 sources: ["raw/nextjsjp.org レイアウトとページ (2026-07-15取得).md"]
 ---
 
 # nextjsjp.org レイアウトとページ
 
-[[Next.js]] のファイルシステムベースルーティングの基本ドキュメント。
+> **要するに何?** — Web サイトの枠組み [[Next.js]] で、ページの住所と中身をどう作るかの基本の説明である。フォルダを作ればそれが住所の一区切りになり、中に置いたファイルがその住所の画面になる。
 
-## 要点
+```mermaid
+flowchart LR
+  F["① フォルダ<br>= 住所の一区切り"] --> P["② ページのファイル<br>= その住所の画面"]
+  F --> L["③ 外枠のファイル<br>= 複数ページで共有"]
+  F --> D["④ 角括弧のフォルダ<br>= データで変わる住所"]
+```
 
-- フォルダ = URL セグメント、ファイル(`page` / `layout`)= UI という対応
-- ルートレイアウト(`app/layout.tsx`)は必須で `html` / `body` タグを含む。レイアウトはナビゲーション間で状態保持され再レンダリングされない
-- `[slug]` のような角括弧フォルダで動的セグメントを作成。`params` は `Promise` で await して取得
-- `searchParams` プロップを使うとページは動的レンダリングにオプトイン。クライアント側のみなら `useSearchParams`
-- Next.js 16 の新機能: `PageProps` / `LayoutProps` グローバル型ヘルパー(インポート不要、`next typegen` で生成)
+## 住所と画面はどう対応するの?(図①②③)
 
-## 重要 API
+フォルダが住所(URL)の一区切り(セグメント)になり、中に置いたページのファイル(`page`)がその住所の画面になる。ファイルの置き場所が、そのまま住所の仕組みになる。
 
-`page.tsx`, `layout.tsx`, `[slug]`, `params`, `searchParams`, `useSearchParams`, `<Link>`, `PageProps`, `LayoutProps`
+## 外枠のファイルは何をするの?(図③)
+
+複数のページで共有する外枠(レイアウト、ファイル名は `layout`)を作る。最上位の外枠(`app/layout.tsx`)は必須で、HTML 全体を包むタグ(`html` / `body`)を含める。外枠はページを移動しても状態を保ち、描き直されない。
+
+## 記事ごとに変わる住所はどう作るの?(図④)
+
+フォルダ名を `[slug]` のように角括弧で囲むと、データで変わる区切り(動的セグメント)になる。ブログ記事や商品ページのように、データから多数のページを作るときに使う。区切りの実際の値(`params`)は後で届く値(`Promise`)なので、待ってから取り出す。
+
+## 住所の後ろの検索条件はどう読むの?
+
+ページで検索条件を受け取る引数(`searchParams`)を使う。使うとそのページは、事前に作らずアクセスのたびに作る扱い(動的レンダリング)に切り替わる。ブラウザ側だけで読むなら、専用の関数(`useSearchParams`)を使う。
+
+## version 16 で何が増えたの?
+
+ページと外枠の引数の型を書く補助(`PageProps` / `LayoutProps`)が、読み込みの記述なしに全体で使えるようになった。型は `next typegen` で生成される。
+
+## 関連
+
+[[Next.js]] / [[nextjsjp.org リンクとナビゲーション]]
+
+コード上の名前(索引): `page.tsx`, `layout.tsx`, `[slug]`, `params`, `searchParams`, `useSearchParams`, `<Link>`, `PageProps`, `LayoutProps`

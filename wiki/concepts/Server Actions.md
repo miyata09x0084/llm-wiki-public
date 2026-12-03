@@ -1,33 +1,61 @@
 ---
 type: concept
 created: 2026-07-15
-updated: 2026-07-15
+updated: 2026-12-02
 tags: [技術, Web開発, React, Next.js]
 sources: ["raw/nextjsjp.org データの更新 (2026-07-15取得).md"]
 ---
 
 # Server Actions
 
-クライアントから直接呼び出せるサーバー関数。API エンドポイントを書かずに、1回のネットワークラウンドトリップでデータ更新 + キャッシュ再検証 + UI 更新を完結させる [[Next.js]] / React の仕組み。総称は Server Functions で、mutation 文脈のものを Server Action と呼ぶ。
+> **要するに何?** — 画面のボタンやフォームから、サーバー上の関数を普通の関数のように直接呼ぶ仕組みである。データを受け取る窓口を別に作らなくてよい。1往復の通信で、データの書き換え・作り置きの作り直し・画面の更新までが済む。
 
-## 基本
+```mermaid
+flowchart LR
+  A["① フォーム送信<br>やクリック"] --> B["② サーバー上の<br>更新の関数"]
+  B --> C["③ データを<br>書き換える"]
+  C --> D["④ 作り置きを<br>作り直させる"]
+  D --> E["⑤ 必要なら<br>別ページへ移す"]
+  E --> F["⑥ 画面が更新される"]
+```
 
-- `'use server'` ディレクティブで定義。常に `POST` で呼ばれる
-- Server Component 内にはインライン定義可。Client Component からは別ファイルからのインポートのみ
-- 呼び出しは2系統: `<form action={fn}>`(プログレッシブエンハンスメント対応)と、イベントハンドラ / `useEffect` からの直接呼び出し
+## 何をする仕組みなの?
 
-## 更新後の定石
+画面から直接呼べるサーバー側の更新処理(Server Action)である。Web サイトの枠組み [[Next.js]] と、画面を部品で組み立てる土台(React)の仕組みで、データを受け取る窓口(API エンドポイント)を書かずに済む。
+
+## Server Function とは違うの?
+
+同じものの総称と用途別の呼び名である。サーバー上で動き、画面から呼べる関数の総称が Server Function で、そのうちデータを書き換える用途のものを Server Action と呼ぶ。どちらも呼び出しは常に、データを送る種類の要求(`POST`)で行われる。
+
+## どう定義するの?(図②)
+
+関数かファイルの先頭に印(`'use server'`)を書く。置き場所には制限がある。
+- サーバーだけで動く部品(Server Component)の中なら、その場で定義できる
+- ブラウザでも動く部品(Client Component)からは、別ファイルで定義したものを読み込んで使うだけである
+
+## どうやって呼ぶの?(図①)
+
+2系統ある。
+- フォームから — `<form action={fn}>` に関数を渡す。Server Component のフォームなら、ブラウザ側のプログラムが読み込まれる前や無効なときでも送信できる(段階的な改善、プログレッシブエンハンスメント)
+- 操作への反応から — クリック時などの処理や、表示後に動く処理(`useEffect`)から直接呼ぶ
+
+## 更新した後は何をするの?(図③〜⑤)
+
+決まった流れがある。
 
 ```
 更新 → revalidatePath / revalidateTag / updateTag → (必要なら) redirect
 ```
 
-- `redirect` は制御フロー例外をスローする — 以降のコードは実行されない点に注意
-- cookie の set/delete も再レンダリングをトリガーし UI に即反映
-- ペンディング状態は `useActionState` / `startTransition` で扱う
+書き換えた後に古い作り置きを作り直させ(再検証)、必要なら別ページへ移す(`redirect`)。作り直しの関数は3種類で、ページ単位(`revalidatePath`)・名札単位(`revalidateTag`)・即時(`updateTag`)である。
+
+## 気をつける動きはあるの?(図⑤⑥)
+
+3つある。
+- `redirect` は内部で処理の流れを打ち切る合図(制御フロー例外)を投げる。その後のコードは実行されない
+- ブラウザがサイトごとに保存して毎回送る小さなデータ(Cookie)を書き込む・消すと、描き直しが起き、画面にすぐ反映される
+- 処理中の状態(ペンディング)は `useActionState` / `startTransition` で扱う
 
 ## 関連
 
-- [[React Server Components]] — 実行基盤
-- [[Cache Components]] — `updateTag`(read-your-own-writes)との連携
-- 出典: [[nextjsjp.org データの更新]]、[[nextjsjp.org キャッシングと再検証]]
+[[React Server Components]](実行の土台)/ [[Cache Components]](`updateTag` で自分の変更をすぐ読めるようにする連携)/ [[nextjsjp.org データの更新]] / [[nextjsjp.org キャッシングと再検証]]

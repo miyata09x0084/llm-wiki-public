@@ -175,3 +175,29 @@ Memex(1945)→Wiki/Wikipedia→PKMブーム→Karpathyの転回(保守労働の�
 作成: sources/Llama 3 (2024)(3レバー、データ整備工程、α=0.53 で Chinchilla 追認、PPO→DPO)。
 更新: topics/LLMの原理(総集編セクション=5段×Llama 3 実装の対応表。**コア10本の ingest 完了**)、concepts/RLHF(DPO 後日談)、concepts/スケーリング則(実務の現在形)、answers/論文リスト(#10→✅)、index.md
 /loop での連続 ingest(#4〜#10、7本)はこれで終了。拡張12本は必要時に個別 ingest する。
+
+## [2026-12-02] ingest | 認証認可 骨格10本(ASVS 5.0〜Zanzibar)
+
+一次ソース性・最新性(2026-12-02 時点)を検証した10本を raw/ に保存しバッチ ingest(サブエージェント5体で要約下書き→統合・スタイルチェック。強調: 攻撃と対策の機構)。
+作成: sources 10本、concepts 5本(Passkey(WebAuthn)/OAuth 2.0/OpenID Connect/セッション管理/認可モデル(RBAC・ABAC・ReBAC))、topics/認証・認可の安全な組み込み、answers/認証認可を学ぶ一次ソースリスト(骨格10本+拡張)。
+更新: topics/LLM・AIエンジニアリング(AI エージェント認可の問い)、index.md。⚠️ 矛盾を明記: Implicit grant の扱い、パスワード最低長、ロックアウト閾値、同期型 Passkey と AAL3。
+
+## [2026-12-02] setup | 文章スタイルを「問いと答え型」に改訂+認証認可17ページ書き直し
+
+旧スタイル(ツリー型+一言注釈)で書いた認証認可ページが「用語の説明が分かりにくい」との指摘を受け、5案(既知語+リンク/たとえ/シナリオ/問いと答え/原理導出)を IT・グルメの2題材で試作比較。ユーザーが問いと答え型+全体像の図を選定し、CLAUDE.md の文章スタイル・Ingest 手順5・Lint 項目を改訂。
+共通用語表を作って認証認可の17ページ(topic 1・concepts 5・sources 10・answer 1)を新スタイルで書き直し(全ページに「要するに何?」・問いの見出し、answer 以外に図。⚠️ 矛盾は全件維持)。他のページは /lint で順次移行する。
+
+## [2026-12-02] lint | 旧スタイル59ページを「問いと答え型」へ一括移行
+
+ユーザーの依頼で、未移行の全59ページ(sources 27・concepts 18・entities 5・topics 4・answers 5)を新スタイルで書き直した(サブエージェント9体で分担→統合チェック)。全ページに「要するに何?」・問いの見出し・関連行を付け、answer 2件以外に mermaid 図(57枚、構文パース全件 OK)。wikilink 切れ 0、⚠️ 注記は全件維持(BERT・創発は同じ論争の重複表示を「⚠️ 矛盾:」1か所に統合)。
+事実修正: Chinchilla「予算2倍→モデル・データとも2倍」を原典どおり「モデル2倍ならデータも2倍」に訂正。原典照合で Next.js 系4ページの記述を補正。出典外の補足には「(出典外)」を付記。index.md の更新日を更新。
+
+## [2026-12-03] ingest | 日本三名泉(草津・有馬・下呂)Web調査
+
+調査エージェント4体(共通論点・草津・有馬・下呂)で一次資料中心に調査し、`raw/Web調査 日本三名泉 草津・有馬・下呂 (2026-12-02取得).md` に統合。ユーザー指示: 対象は三名泉のみ、観点は泉質と効能・歴史・旅行実用、旅行計画の比較表を厚く、人物ページは作らない、入浴の安全は泉質ページに含める、公開可。
+作成: topics/日本三名泉、entities/草津温泉・有馬温泉・下呂温泉、concepts/泉質・温泉の適応症と禁忌症、sources/Web調査 日本三名泉 草津・有馬・下呂(計7ページ)。主な ⚠️ 矛盾: 羅山の典拠の書名と万里との年代差(国交省「約200年」→原典では約130年)、草津の時間湯の現況、有馬「海水の2倍」、下呂の pH・湧出量。
+
+## [2026-12-03] ingest | ソフトウェア開発の自律レベル(Berkeley RDI・Paradev)
+
+Web 調査で見つけた2記事を取得して raw/ に保存(superset.sh は paradev.com へ転送されていた)。ユーザー指示: Level III(需要の自律=AI が作るものを決める)を厚く、公開可。
+作成: sources/When Coding Stops Being the Bottleneck (Berkeley RDI 2026)・The self-driving software factory (Paradev 2026)、concepts/ソフトウェア開発の自律レベル。更新: topics/LLM・AIエンジニアリング(⑤の問いを追加)・AIネイティブ価値探索基盤(統一原理と Berkeley 予測の一致)。⚠️ 矛盾: 業界の現在地(Paradev「F3≒Level I」vs Berkeley「Level I の手前」)。
