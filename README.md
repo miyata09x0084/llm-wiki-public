@@ -5,7 +5,7 @@ A personal knowledge base built on [Karpathy's LLM Wiki pattern](https://gist.gi
 **The LLM writes the wiki; the human only supplies sources and asks questions.**
 Obsidian is the IDE, the LLM is the programmer, and the wiki is the codebase.
 
-![Obsidian graph view of this wiki: clusters for LLM fundamentals, auth, Next.js, tooling and hobbies, colored by page type](assets/llm-wiki-graph.png)
+![Obsidian graph view of this wiki: pages colored by type, linked through shared tags (gray)](assets/llm-wiki-graph.png)
 
 ![A topic page in Obsidian: "LLMの原理" (principles of LLMs), with a plain-language summary, a 5-step diagram and an ingest-status table](assets/llm-wiki-article.png)
 
