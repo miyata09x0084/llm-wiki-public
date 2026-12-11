@@ -201,3 +201,81 @@ Memex(1945)→Wiki/Wikipedia→PKMブーム→Karpathyの転回(保守労働の�
 
 Web 調査で見つけた2記事を取得して raw/ に保存(superset.sh は paradev.com へ転送されていた)。ユーザー指示: Level III(需要の自律=AI が作るものを決める)を厚く、公開可。
 作成: sources/When Coding Stops Being the Bottleneck (Berkeley RDI 2026)・The self-driving software factory (Paradev 2026)、concepts/ソフトウェア開発の自律レベル。更新: topics/LLM・AIエンジニアリング(⑤の問いを追加)・AIネイティブ価値探索基盤(統一原理と Berkeley 予測の一致)。⚠️ 矛盾: 業界の現在地(Paradev「F3≒Level I」vs Berkeley「Level I の手前」)。
+
+## [2026-12-03] ingest | 強み診断と向き不向きの可視化(英語記事8本)
+
+Web 調査(英語圏)で選んだ8本を取得して raw/ に保存(取得失敗なし)。ユーザー指示: 本文取得済の8本、可視化手法・科学的妥当性・強みの裏面・取扱説明書の4観点すべてを厚く、公開可。
+作成: sources 8(Scientific American・BPS・VIA・Gallup×3・Working Genius・First Round)、concepts/Big Five(性格の5因子)・強みの使いすぎ(強みの裏面)・エネルギーマップ(向き不向きの可視化)・自分の取扱説明書(User Manual)、topics/強み診断と向き不向きの可視化(計13ページ)。⚠️ 矛盾: Gallup 製品ページと手順記事の強調点、VIA と BPS の弱点の見方、SciAm 記事と元レポートの改善幅(38%/36%)。事前調査の「Gallup が盲点は非科学的と認めた」は本文で確認できず未確認とした。
+
+## [2026-12-04] ingest | LLM の迎合と自己一貫性バイアス(論文2本)
+
+チャットでの論文調査(自己追従性)から、迎合側 Sharma+ 2023(arXiv:2310.13548)と自己固執側 Kumaran+ 2025(arXiv:2507.03120)の PDF を取得して raw/ に保存。ユーザー指示: 仕組みに加えて使う側の実践的な教訓も厚く、概念ページ2つで合意、公開可。
+作成: sources/Towards Understanding Sycophancy (2023)・Change of Mind in LLMs (2025)、concepts/迎合(Sycophancy)・自己一貫性バイアス(選択支持バイアス)。更新: concepts/RLHF(副作用)、topics/LLMの原理(④の副作用)・LLM・AIエンジニアリング(⑥ 聞き方)。⚠️ 矛盾: 「本当に?」で正答を撤回する報告と、自分の答えが見えると固執する報告(条件差があり断定せず)/迎合の定義の範囲。
+
+## [2026-12-04] ingest | LLM の認知負債(論文7本)
+
+チャットでの論文リストアップを受け、Kosmyna 2025(arXiv:2506.08872)・Shen & Tamkin 2026(arXiv:2601.20245)・Fan 2025(arXiv:2412.09315)・Stadler 2024(CHB)・Lee 2025(CHI)・Gerlich 2025(Societies 訂正版)の PDF と、Bastani 2025(PNAS、PMC 版本文を HTML→テキスト)を raw/ に保存し、サブエージェント5体で精読して一括取り込み。ユーザー指示: 仕組み+使う側の教訓を厚く、公開可。
+作成: sources 7本、concepts/認知負債(Cognitive Debt)。更新: topics/LLM・AIエンジニアリング(⑦ 頼っても力を落とさない・未解決の問い)。⚠️ Gerlich は表間の相関値の食い違いなど品質問題があり、チャットでの「質の高い論文」評価を格下げ/Kosmyna の脳活動低下は負債か効率化か著者自身が両論併記/Anthropic の6型のうち2型の点数対応は図から確定できず。
+
+## [2026-12-04] ingest | The Coasean Singularity (NBER 2025)
+
+チャットでの「AIエージェントによる新たな付加価値」論文・記事調査(3系統・28件)から重要3本を選び、1本目として NBER w34468 の PDF を取得して raw/ に保存。ユーザー指示: 取引費用と閾値の機構・新しい市場設計・副作用と規制を厚く、公開可。
+作成: sources/The Coasean Singularity (NBER 2025)、concepts/取引費用(Transaction Costs)。更新: topics/AIネイティブ価値探索基盤(使う側の閾値の問いを追加)。⚠️ 論文の「エージェントは人の仲介者より価格決定力が弱い」は、次に取り込む Sequoia の成果課金論と緊張関係の可能性(取り込み時に確認)。
+
+## [2026-12-04] ingest | Services The New Software (Sequoia 2026)
+
+重要3本の2本目。記事本文を HTML→テキストで raw/ に保存。ユーザー指示: 知能と判断の仕組み・外注から入る戦略・9市場の機会マップ・既存企業のジレンマをすべて厚く、公開可。
+作成: sources/Services The New Software (Sequoia 2026)、concepts/仕事を売るAI(Services-as-Software)。更新: sources/The Coasean Singularity (NBER 2025)・concepts/取引費用(Transaction Costs)・topics/AIネイティブ価値探索基盤(稼ぎ方の問いを追加)。⚠️ 矛盾: 人件費予算を取れる(Sequoia)vs 価格決定力は弱い(NBER)/記事内で「一覧で最大の市場」が2つあり表の数字とも不整合。
+
+## [2026-12-04] ingest | The GenAI Divide (MIT NANDA 2025)
+
+重要3本の3本目。報告書 PDF(第三者サイト mlq.ai 掲載の v0.1 版、MIT 公式の置き場所は未確認)を raw/ に保存。ユーザー指示: 学習の欠如の仕組み・価値の出どころ・成功する買い手と売り手・質と利益相反の注意をすべて厚く、公開可。
+作成: sources/The GenAI Divide (MIT NANDA 2025)、concepts/学習の欠如(Learning Gap)。更新: sources/Services The New Software (Sequoia 2026)・concepts/仕事を売るAI(Services-as-Software)・topics/AIネイティブ価値探索基盤(価値にならない場合の問いを追加)。⚠️ 原典精読で事前調査の誤り2点を訂正(調査方法の規模、「95%は失敗率ではない」)/報告書内で予算割合 70%と50%、業界数 8と9 が不一致/著者が自分たちの基盤 NANDA を推す利益相反。
+
+## [2026-12-04] setup | 強みの活用・待機リスト対照を公開に切替
+
+ユーザー承認により2ページを .publishignore から外し、本文の非公開ページへのリンクを出典の平文表記に置換(同期スクリプトの漏れ検査を通すため)。公開ページ(強みの使いすぎ、強み診断と向き不向きの可視化、エネルギーマップ、自分の取扱説明書)から強みの活用へリンク、強み診断に問い「知った強みは、日々どう使えばいいの?」を追加。既存の漏れを発見: 強み診断の関連欄が非公開の計画的偶発性理論にリンク(未修正)。
+
+## [2026-12-04] ingest | Building LangGraph (LangChain 2025)
+
+チャットでの「LangGraph を全体から理解する公式リソース」調査を受け、設計ブログの本文を Web から取得して raw/ に保存し、取り込んだ。方針は既定の機構重視、公開可。
+作成: sources/Building LangGraph (LangChain 2025)、concepts/Pregel実行モデル(BSP)、entities/LangGraph、answers/LangGraphを学ぶ公式リソースリスト(16本)。更新: topics/LLM・AIエンジニアリング(⑧本番で動かす土台を追加)。⚠️ 記事中の LangGraph Platform が取得時点の製品一覧にない(改名か統合かは未確認)/規模に強いという主張は計測データなし。
+
+## [2026-12-04] setup | topic 新設: AIエージェントによる価値創造
+
+ユーザーの「Topics にないのはなぜ?」を受け、3本の取り込みを探索基盤への追記だけで済ませていた判断を見直し、分野の総説として独立 topic を新設(ユーザー承認)。
+作成: topics/AIエージェントによる価値創造。更新: topics/AIネイティブ価値探索基盤(追記3問を示唆3点の1問に圧縮し新 topic へ委譲)、関連 sources 3本・concepts 3本に相互リンク。未取込の調査候補を「次に取り込む候補」として記載。
+
+## [2026-12-04] setup | 計画的偶発性理論・セレンディピティ・弱い紐帯を公開に切替
+
+強み診断の総説(公開)から非公開の計画的偶発性理論へのリンクが同期の漏れ検査に掛かる問題を、ユーザー判断で「概念3つだけ公開」により解消。運の3機構と Deep Research の要約は非公開のまま残し、3ページ内のそれらへのリンクと raw パスを平文表記に置換。公開ページ全体の漏れ検査を通過。
+
+## [2026-12-05] ingest | 開発プロセスの合理化(英語圏の実務資料3本)
+
+英語圏の実務資料の調査(2026年12月時点)から、おすすめの3本を取得して raw/ に保存した。対象は martinfowler.com の Harness engineering、dora.dev の AI 7能力ページ群(レポート本体 PDF は登録制のため未取得)、arXiv 2607.01904 v4 の本文抜粋。ユーザー指示: 「指示と点検の対」と「点検で捕まらない限界」を強調、この Wiki への当てはめ節あり、公開可、topic 新設。
+作成: sources/Harness engineering for coding agent users (Böckeler 2026)・sources/DORA AI Capabilities Model (2025)・sources/AI Writes Faster Than Humans Can Review (CMU 2026)、concepts/Harness engineering(AIの周りの指示とチェック)、topics/開発プロセスの合理化。更新: topics/LLM・AIエンジニアリング(⑥を追加)・concepts/ソフトウェア開発の自律レベル(詰まり所に CMU の実データ)。⚠️ 矛盾: AI と配信の不安定さ(DORA)vs 品質の大まかな指標は不変(CMU)/遅くなる(METR、未取込)vs 速くなる(CMU)。
+
+## [2026-12-05] setup | 開発プロセスの合理化ブランチを main に統合
+
+クラウドセッションで作られた未マージブランチを main と統合。topics/LLM・AIエンジニアリング で両側が「⑥」を使っていたため、main 側(⑥迎合・⑦認知負債・⑧LangGraph)を維持し、本ブランチの「任せた結果を信頼する仕組み(ハーネス設計)」を ⑨ に振り直した。index/log は両側の追記を残して統合。
+
+## [2026-12-11] ingest | Langfuse(トップページ+公式ドキュメント2本)
+
+https://langfuse.com/ と、深さを補う公式ドキュメント2本(良いトレースの条件・評価の基本概念)を Markdown 版で raw/ に保存して取り込み。ユーザー指示: 製品ページだけでは浅いのでドキュメントを追加取得(案 b)。公開可。
+作成: sources/Langfuse トップページ・sources/What does a good trace look like (Langfuse)・sources/Evaluation Core Concepts (Langfuse)、entities/Langfuse、concepts/LLMオブザーバビリティ(トレースと評価)。更新: topics/LLM・AIエンジニアリング(⑧に記録と採点の問い、④に未解決の問いを1つ追加)、entities/LangGraph(LangSmith の代替として Langfuse)。
+
+## [2026-12-11] setup | index を分野→種類の2段に再編
+
+148ページが種類別5区分に平らに並び(Sources 77件・Concepts 50件)、目的のページに辿り着きにくいとのユーザー指摘を受け、3案からユーザーが「分野→種類」を選択。分野見出しの下に Topics→Concepts→Entities→Sources→Answers、長い区分は topic ごとの小見出しで束ねた。CLAUDE.md の index 規約を改訂。
+
+## [2026-12-11] setup | index を折りたたみ型に再設計
+
+「分野→種類」の2段は見出しが3段に重なり見にくい、とのユーザー指摘。4案(入口型/テーマ別リンク集/折りたたみ型/Bases の自動表)を実データで試作し、ユーザーが折りたたみ型を選定。分野ごとにテーマを Obsidian の折りたたみ枠に入れ、枠内は総説→概念→製品・人物→資料→回答。要約と更新日は全文を維持。CLAUDE.md の index 規約を改訂。
+
+## [2026-12-11] setup | 文章スタイルを「説明+台帳の二層型」に改訂(試行)
+
+問いと答え型は日常語への言い換えで原典の用語・数値が落ちる、とのユーザー指摘。自作5案は軸が1本で偏るとの指摘を受け、私の推奨を伏せた6体のエージェントに独立に試作させ(3体は自由、3体はくじで型を割当)、伏せ名で比較。ユーザーが P(辞書型の見出し)・R(流れる説明)・T(図と台帳の番号参照)・U(場面)を評価し、統合案を試行採用。CLAUDE.md の文章スタイル節を改訂し、本日の Langfuse 5ページを新スタイルで書き直した。所見: 自由に作った3体すべてが独立に「読む層+事実の層」の二層に収束。
+
+## [2026-12-11] setup | 場面(ユースケース)を必須化
+
+改訂直後の5ページで場面が3節にしかなく「ユースケースが消えた」とユーザー指摘。原因は統合時に私が場面を任意にしたこと。3案からユーザーが「全ての中身の節に必須」を選択。CLAUDE.md の規約を改め、Langfuse 5ページに場面を30個追加。

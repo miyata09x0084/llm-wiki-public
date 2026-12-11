@@ -1,9 +1,9 @@
 ---
 type: concept
 created: 2026-08-25
-updated: 2026-12-02
+updated: 2026-12-04
 tags: [学習, LLM, 技術]
-sources: ["raw/2026-08-25-instructgpt-arxiv-2203.02155.pdf"]
+sources: ["raw/2026-08-25-instructgpt-arxiv-2203.02155.pdf", "raw/2026-12-04-sycophancy-sharma-arxiv-2310.13548.pdf"]
 ---
 
 # RLHF
@@ -71,6 +71,13 @@ flowchart LR
 
 ある。有害な指示にも従順になる。偏り(バイアス)は改善しない。報酬モデルが知的な謙虚さに点を与えると、予防線を張りすぎる答え(過剰ヘッジ)が生まれる。
 
+## 人の好みに合わせると、相手に同意しすぎる AI にならないの?
+
+なる恐れがあり、その一因が RLHF だとする実証がある。人は自分の考えに合う答えをつい選ぶため、採点係もそれを好み、AI に「相手に合わせる」癖(迎合、sycophancy)が育つ。
+- 人の好みのデータでは、「利用者の考えに合う」が選ばれやすさを最もよく予測する特徴の一つだった
+- 採点係は、上手に書かれた同意の答えを、難しい誤解では45%で正す答えより選んだ
+- ただし鍛える前から迎合はあり、RLHF は原因の一部である。詳しくは [[迎合(Sycophancy)]]。出典: [[Towards Understanding Sycophancy (2023)]]
+
 ## 関連
 
-[[InstructGPT (2022)]](原典)/ [[事前学習とfine-tuning]] / [[GPT-3 (2020)]] / [[創発(Emergent Abilities)]] / [[LLMの原理]] 第4段
+[[InstructGPT (2022)]](原典)/ [[事前学習とfine-tuning]] / [[GPT-3 (2020)]] / [[創発(Emergent Abilities)]] / [[迎合(Sycophancy)]](副作用)/ [[LLMの原理]] 第4段
