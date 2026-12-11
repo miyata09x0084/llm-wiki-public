@@ -8,8 +8,7 @@ sources: ["raw/langfuse.com トップページ (2026-12-11取得).md", "raw/lang
 
 # LLMオブザーバビリティ(トレースと評価)
 
-> [!abstract] ひとことで
-> AI を組み込んだアプリが中で何をしたかを後からたどれるよう書き留め(トレース)、その記録に点数を付け(評価)、直す、を回し続けること。普通のソフトの監視と違うのは、答えが毎回ぶれることと、1段ごとに長い文章が出入りすること。
+> **要するに何?** — AI を組み込んだアプリが中で何をしたかを、後からたどれるように書き留め、その記録に点数を付けて直す、を回し続けることである。普通のソフトの見張りと違うのは、答えが毎回ぶれることと、1段ごとに長い文章が出入りすること。
 
 ```mermaid
 flowchart LR
@@ -21,74 +20,46 @@ flowchart LR
   D --> A
 ```
 
-## ① 専用の記録が要る理由
+## なぜ AI アプリには専用の記録が要るの?
 
-**一行で**: 答えがぶれ、1段の中身が長い文章なので、「動いたか」だけでなく「何を読んで何と答えたか」まで残さないと直せない。
+答えがぶれ、1段ごとの中身が長い文章なので、「動いたか」だけでなく「何を読んで何と答えたか」まで残さないと直せないからである。中で起きていることを外から見えるようにする性質を可観測性(オブザーバビリティ)と呼び、本ページはその AI 版を扱う。AI が自分で手順を進めて作業する仕組み(エージェント)の部品集 [[LangGraph]] の開発元は、答えがぶれることへの備えとして「中で何が起きたかの記録」を挙げた。開発中のテストでは利用者の使い方を想定しきれず、記録がないと、何を頼まれ、どう処理し、利用者が満足したかが分からないためである([[Building LangGraph (LangChain 2025)]])。記録の道具 [[Langfuse]] の開発元は、従来の見張りは小さな記録を大量にさばく作りで、入出力の大きい AI の記録は規模が増えるとさばけない、と主張する([[Langfuse トップページ]])。
 
-**説明** — 中で起きていることを外から見えるようにする性質を、可観測性(オブザーバビリティ)と呼ぶ。本ページはその AI 版である。エージェント(AI が自分で手順を進めて作業する仕組み)の部品集の開発元は、答えがぶれることへの備えとして「中で何が起きたかを記録する」機能を挙げた。開発中のテストでは使われ方を想定しきれないためである [O1]。記録の道具の開発元は、AI の記録は1段ごとの入出力が大きく、小さな記録を大量にさばく従来の監視ではさばけないという [O2]。
+## 記録はどんな単位で取るの?(図②)
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| O1 | エージェントの3つの困りごと(遅い・失敗しやすい・ぶれる)のうち「ぶれる」への備えが「途中で止めて人の確認」と「中で何が起きたかを記録」([[Building LangGraph (LangChain 2025)]]) | 開発元の主張 |
-| O2 | "Traditional observability handles many small spans. LLM systems ... every step carries rich, verbose I/O that legacy platforms cannot handle at scale."([[Langfuse トップページ]] L11) | 開発元の主張 |
+1段(observation)→ 1回分の作業(trace)→ ひと続きのやり取り(session)の3段で書き留める。1回分の作業とは、チャットの1往復、エージェントの1回の実行、資料を1件取り込む処理のような、それだけで完結する仕事を指す。チャットなら1往復を1トレース、1会話を1セッションにする。会話がいつ終わるかは前もって分からず、1往復ごとに分けるとトレースが小さく見やすいからである([[What does a good trace look like (Langfuse)]])。
 
-## ② 記録の単位
+## エージェントの繰り返しは、どう書き留めるの?(図②)
 
-**一行で**: 段(observation)→ 1回分の作業(trace)→ 会話全体(session)の3段で書き留め、AI への問い合わせは1回ずつ別の段にする。
+AI への問い合わせ1回ごとに別の段(generation)を残し、それが頼んだ道具の呼び出し(tool)と交互に並べる。繰り返し全体を1つの段で包むのは避けるべき(avoid)とされる。包むと、合計の費用と最後の答えしか見えず、毎回何を決めたか、どの呼び出しで扱う文章量がふくらんだかが分からなくなるからである。答える前に AI が考えた過程(thinking)も、各段で常に残すよう求めている(should always)([[What does a good trace look like (Langfuse)]])。
 
-**説明** — チャットなら、1往復が1トレース、1会話が1セッションである [O3]。エージェントの繰り返しを1つの記録で包むと、毎回何を決めたか、どこで費用がかさんだかが見えなくなるので、問い合わせ1回ごとに `generation` を残して道具の呼び出しと交互に並べる [O4]。
+## 点数はどう付けるの?(図③)
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| O3 | observations → `trace_id` で traces → `session_id` で sessions。chatbot は one trace per turn・one session per conversation([[What does a good trace look like (Langfuse)]] T3〜T5) | 原典の記載 |
-| O4 | agent loop を1つの親 generation で包むのは avoid。包むと見えるのは aggregated cost と final output のみ(同 T11・T12) | 原典の記載(avoid) |
+AI に採点させる・プログラムで判定する・人が見るのどれでもよく、結果はすべて点数の記録(score)として残す。AI に採点させる方式(LLM-as-a-Judge)は口調や正確さなどの主観的な評価を大量にこなす用途、プログラムの判定は答えが1つに決まる検査や形式の確認、人の確認は正解データ作りや抜き取り検査に向く。原典はこれらを計6種に分けている([[Evaluation Core Concepts (Langfuse)]])。スコアは名前・値・型(数値・分類・はい/いいえ・文章の4種)を持ち、段・トレース・セッション・試験の1回分に付けられる。
 
-## ③ 点数の付け方
+## 採点はいつ、何に対して行うの?(図③⑤)
 
-**一行で**: AI に採点させる・プログラムで判定する・人が見るのどれでもよく、結果はすべて「スコア」の形で残す。
+出荷前の試験(オフライン評価)と、本番の見張り(オンライン評価)の両方で行う。出荷前は、決まった試験問題の集まり(dataset)に新しい指示文や AI を当てて、前の版と点数を比べる。本番では、届いた記録を条件と抜き取る割合で選び、採点役に回す。採点の範囲は、トレース全体か1段かのどちらかを選ぶ([[Evaluation Core Concepts (Langfuse)]])。
 
-**説明** — AI に採点させる方式(LLM-as-a-Judge)は主観的な評価を大量にこなせ、答えが1つに決まる検査はプログラムで、正解データ作りは人が担う [O5]。結果は名前・値・型を持つスコアとして、段・トレース・会話・実験の回に付ける [O6]。
+## 改善はどう回していくの?(図④⑤)
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| O5 | 評価方法6種(LLM-as-a-Judge・Decision-model evaluator・Code evaluators・Scores via UI・Annotation Queues・Scores via API/SDK)([[Evaluation Core Concepts (Langfuse)]] E9) | 原典の記載 |
-| O6 | Score: name・value・data type(NUMERIC・CATEGORICAL・BOOLEAN・TEXT)。traces・observations・sessions・dataset runs に付く(同 E7・E8) | 原典の記載 |
+本番で見つけた想定外の失敗を試験問題に足し、次の試験で必ず確かめるようにする。原典の例では、客対応のチャットにフランス語の質問が来て英語で答えてしまったのを本番で見つけ、その質問を試験問題に足してから指示文を直している。これを繰り返すと、試験問題は数件から、現実の利用を幅広く映す集まりへ育つ([[Evaluation Core Concepts (Langfuse)]])。
 
-## ④ 改善のつなげ方
+## 記録の形で気をつけることは?
 
-**一行で**: 出荷前の試験(オフライン評価)と本番の見張り(オンライン評価)を往復させ、本番で見つけた失敗を試験問題(dataset)に足す。
+記録の形は採点と集計の土台なので、段の名前を変えないことと、入出力を見る人向けにすることの2つが要る。採点や集計は段の名前で対象を選ぶため、名前を変えるとエラーも出さず黙って外れる。一番上の段の入出力はトレース全体の入出力として一覧・採点・比較で読まれるので、チャットなら利用者の発言と AI の答えのように、見る人が一目で判断できるものにする。生のデータは付加情報(metadata)の欄へ回す([[What does a good trace look like (Langfuse)]])。
 
-**説明** — 出荷前は試験問題に新しい指示文や AI を当てて前の版と点数を比べ、本番では届いた記録を条件と抜き取る割合で選んで採点する [O7]。本番で見つけた想定外の失敗を試験問題に足すことで、試験問題が少しずつ現実の利用に近づく [O8]。
+## AI の採点はそのまま信じてよいの?
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| O7 | offline = fixed dataset で experiment、online = rule(filters・sampling rate)で live traces を evaluator が採点([[Evaluation Core Concepts (Langfuse)]] E2・E3・E11) | 原典の記載 |
-| O8 | dataset は "a couple of examples" から "a diverse, representative set of real-world test cases" へ育つ(同 E6) | 原典の記載 |
+信じきらず、確かめるべきである。原典は、新しい採点方法を入れるときは点数の分析画面(Score Analytics)で妥当かを確かめるよう勧めている([[Evaluation Core Concepts (Langfuse)]])。AI は聞き方に合わせて評価を曲げることがある([[迎合(Sycophancy)]])ので、採点役の AI の点数も人の判断と突き合わせるのがよい(この結びつけは出典外)。
 
-## ⑤ 気をつけること
+## どんな道具があるの?
 
-**一行で**: 記録の形が採点と集計の土台になる。名前を変えない、入出力を見る人向けにする、AI の採点そのものを疑う。
+公開の道具では [[Langfuse]]、エージェントの部品集を作る LangChain 社の製品では LangSmith がある。LangChain 社は LangSmith を「最初の LLM オブザーバビリティ基盤」と呼び、LangGraph はこれと直接つながるほか、業界標準の記録の形式(OpenTelemetry)でも記録を出せる([[Building LangGraph (LangChain 2025)]])。Langfuse の開発元は比較相手に LangSmith・Braintrust・Arize・Galileo・Datadog を挙げる([[Langfuse トップページ]])。取り込んだ資料はどれも開発元自身のもので、第三者の比較はまだない。
 
-**説明** — 採点や集計は段の名前で対象を選ぶので、名前を変えると黙って外れる [O9]。一番上の段の入出力は一覧・採点・比較で読まれるので、見る人が一目で判断できるものにし、生データは付加情報へ回す [O10]。AI は聞き方に合わせて評価を曲げることがある([[迎合(Sycophancy)]])ので、採点役の AI の点数も人の判断と突き合わせて確かめる [O11]。
+## この Wiki のほかの話と、どうつながるの?
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| O9 | 名前は "treat them like an API"(silently stop matching)([[What does a good trace look like (Langfuse)]] T13) | 原典の記載 |
-| O10 | trace-level input / output は root observation から derive。raw payload は metadata へ(同 T17) | 原典の記載 |
-| O11 | 新しい評価方法は Score Analytics で sense-check([[Evaluation Core Concepts (Langfuse)]] E10)。迎合との結びつけは出典外の注意 | 原典の記載+出典外 |
+[[LLM・AIエンジニアリング]] の⑧で、本番に要る6機能の1つに挙がった「中の記録」を厚くした話である。同じページの⑨の「作業後の自動点検」([[Harness engineering(AIの周りの指示とチェック)]])は、主にコードを書く AI の成果物を点検する。本ページは、AI を組み込んだアプリの出来そのものを点検する。点検の対象が違う(この整理は出典外)。
 
-## ⑥ 道具
+## 関連
 
-**一行で**: 公開の道具では [[Langfuse]]、エージェントの部品集を作る会社の製品では LangSmith がある。
-
-**説明** — Langfuse の開発元は、比較相手として LangSmith・Braintrust・Arize・Galileo・Datadog を挙げる [O12]。取り込んだ資料はどれも開発元自身のもので、第三者の比較はまだない。
-
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| O12 | 比較相手と主張(MIT・OpenTelemetry native・self-hostable・agnostic・安価)([[Langfuse トップページ]] L23)。LangSmith は LangChain 社の記録・運用製品([[Building LangGraph (LangChain 2025)]]) | 開発元の主張 |
-
-## ⑦ Wiki とのつながり
-
-**一行で**: [[LLM・AIエンジニアリング]] の⑧で、6機能の1つに挙がった「中の記録」を厚くした話。
-
-**説明** — ⑨の「作業後の自動点検」([[Harness engineering(AIの周りの指示とチェック)]])は、主にコードを書く AI の成果物を点検する。本ページは、AI を組み込んだアプリの出来そのものを点検する。点検の対象が違う(出典外の整理)。
+[[Langfuse]] / [[What does a good trace look like (Langfuse)]] / [[Evaluation Core Concepts (Langfuse)]] / [[Langfuse トップページ]] / [[Building LangGraph (LangChain 2025)]] / [[LangGraph]] / [[LLM・AIエンジニアリング]] / [[Harness engineering(AIの周りの指示とチェック)]] / [[迎合(Sycophancy)]]

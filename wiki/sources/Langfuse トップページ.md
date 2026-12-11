@@ -8,122 +8,98 @@ sources: ["raw/langfuse.com トップページ (2026-12-11取得).md"]
 
 # Langfuse トップページ
 
-> [!abstract] ひとことで
-> AI を組み込んだアプリが「何を聞かれ、何を答え、いくらかかったか」を全部書き留め、点検・採点・改善するための道具を、開発元が紹介したページ。中身は MIT ライセンスで公開され、自前のサーバーでも動く。数字と他社比較はすべて開発元の自己申告である。
+> **要するに何?** — AI を組み込んだアプリが「何を聞かれ、何を答え、いくらかかったか」を全部書き留め、点検・採点・改善するための道具を、開発元が紹介したページである。中身は誰でも使える形で公開され、自分のサーバーでも動く。利用規模の数字と他社比較は、すべて開発元の自己申告である。
 
 ```mermaid
 flowchart LR
-  A["① アプリや<br>エージェント"] -->|"② 3つの取り込み口"| B["③ Langfuse に記録"]
+  A["① AI を使うアプリ"] -->|"② 3つの取り込み口"| B["③ Langfuse に記録"]
   B --> C["④ 点検・採点・<br>比較実験"]
   C -->|"直す"| A
-  B --> D["⑤ 大きな記録を<br>さばく裏側"]
+  B --> D["⑤ 大量の記録を<br>さばく裏側"]
 ```
 
-## ⓪ このソースについて
+## このページは何?
 
-**一行で**: Langfuse 公式サイトのトップページ(日付表記なし)を、サイトが用意する Markdown 版で 2026-12-11 に取得したもの。
+Langfuse 公式サイトのトップページ(日付表記なし)を、2026-12-11 にサイトが用意する Markdown 版で取得したものである。売り込みのページなので、仕組みの説明は浅い。記録の取り方は [[What does a good trace look like (Langfuse)]]、採点の考え方は [[Evaluation Core Concepts (Langfuse)]] で補う。取得元: https://langfuse.com/(`/index.md`)
 
-**説明** — 売り込みのページなので、仕組みの説明は浅い。記録の取り方の深い話は [[What does a good trace look like (Langfuse)]]、採点の考え方は [[Evaluation Core Concepts (Langfuse)]] で補う。取得元: https://langfuse.com/(`/index.md`)
+## Langfuse は何をする道具なの?(図③④)
 
-## ① Langfuse の機能の全体
+会社の AI への問い合わせと、AI が自分で手順を進めて作業する仕組み(エージェント)のすべてを1か所に集め、調べる・採点する・直すをそこで行う基盤である。開発元は自らを「開いた基盤」と呼び、クラウド版と自前運用の両方を用意する(開発元の記載)。
 
-**一行で**: AI への問い合わせを1件ずつ記録し、調べる・採点する・直すを1か所でできるようにする基盤。
+機能は8つある。処理の流れを入れ子で残す記録(トレース。利用者・会話・費用・待ち時間・独自の付加情報で絞り込める)、AI 会社への通り道の中継(新機能)、採点(AI による採点・決まった計算・人の確認。本番データと実験の両方)、指示文(プロンプト)をコードから切り離した管理(1クリックで反映・巻き戻し)、本番の入力で試し AI を並べて比べる試し打ちの画面、比較実験、人の確認待ちの列で正解データを作る仕組み、費用と待ち時間の集計画面と自動の警告である。どれも単独で動くが、組み合わせると強いという(開発元の記載)。
 
-**説明** — 開発元は自らを、会社の AI 呼び出しとエージェント(AI が自分で手順を進めて作業する仕組み)のすべてを1か所に集める「開いた基盤」と呼ぶ [L1]。機能は8つあり、処理の流れの記録(トレース)、AI への出入り口の中継(AI Gateway)、採点、指示文(プロンプト)の管理、試し打ちの画面、比較実験、人による確認、費用と待ち時間の監視である [L2]。どれも単独で使えるが、組み合わせると強いという [L3]。
+## 記録はどこから取り込むの?(図②)
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L1 | "one open platform for every AI call your company makes and every agent your teams build. Track usage and costs, trace and evaluate agents, and use production logs to ship better AI. Cloud or self-hosted." | 開発元の記載 |
-| L2 | Platform features: Observability(hierarchical traces、user / session / cost / latency / custom metadata で絞り込み)、AI Gateway(new)、Evaluation(LLM-as-a-judge・heuristic functions・human review。本番データと実験の両方)、Prompt management(コードから分離、one-click deployments and rollbacks)、Playground(本番の入力で試し、モデルを並べて比較)、Experiments、Human annotation(annotation queues で golden datasets 作成)、Cost and latency(dashboards と automated alerts) | 開発元の記載 |
-| L3 | "Every component works standalone, and they excel when used together." | 開発元の記載 |
+取り込み口は、専用の部品(SDK)、記録の業界標準の形式(OpenTelemetry)、Langfuse の中継点(AI Gateway)の3通りである。SDK は Python 版と TypeScript 版があり、Go・Java・.NET・Ruby・PHP・Swift は OpenTelemetry で送る。Langfuse は OpenTelemetry の形式をそのまま扱える(開発元の記載)。
 
-## ② 記録の取り込み口
+いちばん手軽なのは AI Gateway で、アプリが AI 会社に送る先の住所と鍵を差し替えるだけで、OpenAI と Anthropic への呼び出しがすべて記録される。専用の鍵で利用者・鍵ごとの費用も分かり、自前の中継点も持ち込める。使うかどうかは任意で、SDK・OpenTelemetry と併用でき、中継点の呼び出しを既存の記録の中に表示できる。自前運用でも全機能が使える(開発元の記載)。
 
-**一行で**: 専用 SDK、業界標準の OpenTelemetry、Langfuse の中継点(AI Gateway)の3通り。
+## どんな道具とつながるの?
 
-**説明** — いちばん手軽なのは中継点で、アプリが AI 会社に送る先と鍵を差し替えるだけで、コードを書き換えずに全部が記録される [L5]。ただし対象は OpenAI と Anthropic の呼び出しで、使うかどうかは任意である [L6]。専用の部品(SDK)は Python 版と TypeScript 版があり、ほかの言語は記録の業界標準の形式(OpenTelemetry)で送る [L4]。連携先は100以上ある [L7]。
+連携先は100以上ある(開発元の記載)。原典が挙げる例は次のとおり。
+- 中継点 — LiteLLM・OpenRouter・Vercel AI Gateway・Portkey・Kong・Helicone
+- エージェントの枠組み — LangChain・Vercel AI SDK・LiteLLM・Pydantic AI・Google ADK・CrewAI・LiveKit
+- AI の提供元 — OpenAI・Anthropic・Amazon Bedrock・Azure OpenAI・Mistral AI・Google Gemini・xAI・vLLM・Groq
+- コーディング用 AI などの道具 — Claude Code・Cursor・Codex・OpenWebUI・Dify・n8n・PostHog
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L4 | Languages: Python・TypeScript の native SDK、Go・Java・.NET・Ruby・PHP・Swift は OpenTelemetry 経由。OpenTelemetry native(標準の trace 形式) | 開発元の記載 |
-| L5 | AI Gateway: "swap the base URL and API key to route your OpenAI and Anthropic calls through Langfuse"。gateway keys で利用者・鍵ごとの費用、全呼び出しを自動 trace。自前の gateway も持ち込める | 開発元の記載 |
-| L6 | AI Gateway は optional。SDK・OpenTelemetry と併用でき、gateway の呼び出しを既存の trace の中に出せる。セルフホストでも全機能使える | 開発元の記載 |
-| L7 | 100+ integrations。Gateways: LiteLLM・OpenRouter・Vercel AI Gateway・Portkey・Kong・Helicone。Agent frameworks: LangChain・Vercel AI SDK・LiteLLM・Pydantic AI・Google ADK・CrewAI・LiveKit。Model providers: OpenAI・Anthropic・Amazon Bedrock・Azure OpenAI・Mistral AI・Google Gemini・xAI・vLLM・Groq。Coding agents and tools: Claude Code・Cursor・Codex・OpenWebUI・Dify・n8n・PostHog | 開発元の記載 |
+## 記録を取るとアプリは遅くならないの?
 
-## ③ アプリの遅さへの影響
+SDK と OpenTelemetry での記録は遅くならない、と開発元は言う。その場で終わらせず後で処理する方式(非同期)で、裏で自動的にまとめて送り、順番待ちさせるからである。
 
-**一行で**: SDK の記録は裏でまとめて送るので待たせない。中継点だけは通り道に入る。
+例外は AI Gateway で、アプリと AI 会社の間の通り道に入る。開発元は Rust で作り待ち時間を短くしたと説明するが、数値は示していない(未確認)。指示文は SDK が手元に写し(キャッシュ)を持つので、初回の取得後は待ちが増えず、Langfuse に届かないときもアプリは動き続ける(開発元の記載)。
 
-**説明** — 記録は非同期(その場で終わらせず後で処理する方式)で、背景処理と自動のまとめ送りをするので、アプリを止めない [L8]。中継点はアプリと AI 会社の間に入るため、Rust で低遅延向けに作ったと説明するが、数値はない [L9]。プロンプトは SDK の手元に写しを持つので2回目以降は待ちが増えず、Langfuse に届かなくてもアプリは動く [L10]。
+## なぜ普通の監視ツールでは足りないの?
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L8 | "Tracing with the SDKs and OpenTelemetry is async and doesn't block your application." automatic batching and queuing | 開発元の記載 |
-| L9 | AI Gateway "sits in the request path ... built in Rust and optimized for low latency" | 開発元の記載。遅延の数値なし(未確認) |
-| L10 | Prompts are cached client-side in the SDKs(初回以降 latency impact なし)。guaranteed availability で Langfuse に届かなくても動作 | 開発元の記載 |
+AI では1件ごとの記録が桁違いに大きいから、と開発元は主張する。従来の監視は、処理の1区間ごとの小さな記録(span)を大量にさばく前提で作られている。AI の各段は長い入出力を丸ごと抱えるので、従来の作りでは規模が大きくなると扱えないという(開発元の主張)。
 
-## ④ 普通の監視ツールとの違い
+## 裏側はどう作られているの?(図⑤)
 
-**一行で**: 1件ごとの記録が桁違いに大きい AI の性質に合わせ、置き場を役割で分けた。
+置き場を役割で分けている。記録は集計・分析向けのデータベース(OLAP。ClickHouse という製品)にため、受け取りは待ち行列(Redis のキュー)で後回しにし、長い本文は大きなファイルの置き場(S3 などのストレージ)に逃がし、指示文は利用者に近い拠点にキャッシュする(開発元の記載)。開発元は「数百万件の記録を数ミリ秒で問い合わせる」と書くが、速度は自己申告である。OLAP は、記録の追加より集計・分析の問い合わせに強い、列ごとにデータを持つ方式である(出典外)。
 
-**説明** — 従来の監視は、処理1区間の小さな記録(span)を大量にさばく前提で作られている。AI では各段が長い入出力を丸ごと抱えるので、その前提では規模が大きくなると扱えない、と開発元は言う [L11]。そこで、集計・分析向けのデータベース(OLAP の ClickHouse)に記録をため、受け取りは待ち行列(Redis のキュー)で後回しにし、長い本文は別の置き場(S3)に逃がし、プロンプトは利用者に近い拠点にキャッシュする構成にした [L12]。
+## お金はかかるの?
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L11 | "Traditional observability handles many small spans. LLM systems run differently: every step carries rich, verbose I/O that legacy platforms cannot handle at scale." | 開発元の主張 |
-| L12 | Architecture: ClickHouse OLAP database、async ingestion via Redis queue、S3/blob storage for large payloads、edge-cached prompts。"a ClickHouse backend queries millions of traces in milliseconds" | 開発元の記載。速度は自己申告 |
+自分のサーバーで動かす(セルフホスト)なら無料で、使用量の上限もない。全機能が、自由に使い・改変してよい許諾(MIT ライセンス)で公開されており、記録・採点・指示文の管理・試験データの全機能を上限なしで使える。自己負担はサーバー代だけである(開発元の記載)。
 
-〔出典外〕OLAP は、記録の追加より集計・分析の問い合わせに強い、列指向のデータベース方式。
+クラウド版には、クレジットカード不要の無料プランがあり、月5万「単位」まで無料である。記録1件・段1つ・点数1つ・集計結果1つがそれぞれ1単位(billable unit)と数えられ、有料分は使うほど単価が下がる段階制で、量による割引は自動でかかる(開発元の記載)。
 
-## ⑤ ライセンス・セルフホスト・料金
+## 自分のサーバーではどう動かすの?
 
-**一行で**: 全機能が MIT ライセンスで、自前運用は無料・上限なし。クラウド版は月5万単位まで無料。
+動かし方は3通り用意されている。複数の部品をまとめて起動する道具(Docker Compose)、大きな運用向けの管理基盤(Kubernetes。Helm で導入)、AWS・GCP・Azure の構築を自動で行うテンプレート(Terraform)である(開発元の記載)。
 
-**説明** — 自由に使い・改変してよい許諾(MIT ライセンス)で全機能が公開され、自前のサーバーでの運用(セルフホスト)は無料で使用量の上限もない [L13]。導入はコンテナや Kubernetes、主要3クラウド向けの構築テンプレートで行う [L14]。有料の企業向けプランは管理機能を足すもので、クラウド版は記録・採点などの件数を「単位」として数える従量課金である [L15][L16]。
+有料の企業向けプランは管理機能を足すもので、プロジェクト単位の権限管理、操作の記録、データの保存期間の規則、管理用の窓口、保証付きの専用サポートが付く(開発元の記載)。
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L13 | "all product features are MIT licensed"。Self-hosting is free under MIT、全コア機能(observability・evaluation・prompt management・datasets)を unlimited usage で。インフラ費だけ自己負担 | 開発元の記載 |
-| L14 | Docker Compose、Kubernetes(Helm)、Terraform for AWS・GCP・Azure | 開発元の記載 |
-| L15 | Self-hosted Enterprise plan: project-level RBAC、audit logs、data retention policies、management APIs、SLA 付き dedicated support | 開発元の記載 |
-| L16 | Cloud: free Hobby plan(no credit card)。free tier 50k units/月。有料は graduated pricing。trace・observation・score・facet result がそれぞれ1 billable unit。volume discounts は自動 | 開発元の記載 |
-| L17 | APIs and exports: REST APIs、query SDK、S3 blob storage export。"will not lock in your data" | 開発元の記載 |
+## データは外へ持ち出せるの?
 
-## ⑥ エージェントからの操作
+持ち出せる。外から呼べる窓口(REST API)、問い合わせ用の SDK、S3 への書き出しがあり、開発元は「データを囲い込まない」と書く(開発元の記載)。
 
-**一行で**: アプリ内の AI 助手 Halo と、外のコーディング AI 向けのスキル・CLI・MCP の両方から扱える。
+## AI エージェントから操作できるの?
 
-**説明** — Langfuse の中では AI 助手が本番の記録を調べ、人が承認した操作を実行する [L18]。外のコーディング用 AI には、作業手順書(スキル)、端末からの操作手段(CLI)、AI と外部の道具をつなぐ共通規格(MCP)の接続口を用意している [L19]。サイトの全ページは URL 末尾に `.md` を付けると Markdown で返る [L20]。
+できる。Langfuse の中では AI 助手 Halo が本番の記録を調べ、見つけたことを人が承認した操作に変える。記録の原因探し、費用の削減、採点の仕組みづくりに使う(開発元の記載)。
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L18 | Halo, the Langfuse Assistant(in-app): investigate production data、turn findings into approved actions。Debug traces、optimize spend、build evals | 開発元の記載 |
-| L19 | SKILL.md(github.com/langfuse/skills。prompts・traces・evals を自然言語で管理)、Langfuse CLI(full API access。agent workflows・scripts・CI/CD)、Langfuse MCP server(evals 実行、prompts 管理、traces・scores・metrics 照会)、docs MCP server | 開発元の記載 |
-| L20 | 各ページは `.md` 付与または `Accept: text/markdown` で Markdown。llms.txt が機械向け索引 | 確認済み(取得時に実際に .md 版を取得) |
+外のコーディング用 AI には3つの入口がある。作業手順書(スキル。`SKILL.md` で、指示文・記録・採点を言葉で管理)、端末からの操作手段(CLI。全機能を呼べ、自動化の流れにも組み込める)、AI と外部の道具をつなぐ共通規格(MCP)の接続口(採点の実行・指示文の管理・記録や点数の照会。説明書用の接続口も別にある)である(開発元の記載)。
 
-## ⑦ 利用規模とセキュリティ
+## サイト自体は AI に読ませやすいの?
 
-**一行で**: 大企業での利用と大量の処理を掲げるが、すべて開発元の自己申告。
+読ませやすい。各ページは URL の末尾に `.md` を付けるか、Markdown を求める指定(`Accept: text/markdown`)で Markdown 版が返る。機械向けの目次(llms.txt)もある。`.md` 版はこのページの取得で実際に確かめた(確認済み)。
 
-**説明** — 規模の数字は検証方法が書かれていない [L21]。外部監査によるセキュリティ認証(SOC 2 Type II・ISO 27001)と、データの置き場所として日本を選べる点は、日本での利用を考えるときに効く [L22]。
+## どれくらい使われているの?
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L21 | Fortune 50 のうち21社、100,000+ engineers、110B+ observations/月、65M+ SDK installs/月、50,000+ companies、99.9% uptime、35,000+ GitHub stars、5,000+ Discord members | 自己申告・未検証 |
-| L22 | SOC 2 Type II、ISO 27001、GDPR、HIPAA-ready region、data regions: EU・US・Japan、Gov 向けに FIPS 140-3 validated modules と hardened images。保存時・通信時の encryption、セルフホストでは data masking と自前の暗号鍵 | 開発元の記載 |
+開発元は大きな数字を並べるが、すべて自己申告で、測り方は書かれていない(未検証)。米国の売上上位50社のうち21社、10万人以上の技術者、月1,100億件以上の記録、SDK の月6,500万回以上の導入、5万社以上、稼働率99.9%、GitHub のスター3万5,000以上、Discord の参加者5,000人以上である。
 
-## ⑧ 他ツールとの比較
+## 安全面はどうなっているの?
 
-**一行で**: 比較相手は LangSmith・Braintrust・Arize・Galileo・Datadog で、違いは許諾・標準形式・自前運用・非依存の4点と主張。
+外部監査によるセキュリティの認証(SOC 2 Type II・ISO 27001)を持つ、と開発元は書く。ほかに、EU の個人データ規則への準拠、米国の医療データ規則に備えた置き場、政府向けの検証済み暗号部品と堅くした実行環境がある。データは保存中も通信中も暗号化され、置き場所は EU・米国・日本から選べる。自前運用では、データの一部を伏せる機能と自前の暗号鍵も使える(開発元の記載)。日本を置き場所に選べる点は、日本での利用を考えるときに効く。
 
-**説明** — 開発元は、同じ作業量ならクラウド版が LangSmith などより安いとも書く [L23]。比較の中身は別ページにあり、このページだけでは確かめられない。
+## 他の道具と比べてどうなの?
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| L23 | vs LangSmith・Braintrust・Arize・Galileo・Datadog Agent Observability: MIT licensed、OpenTelemetry native、Cloud と同規模で self-hostable、model- and framework-agnostic。"On a representative workload, Langfuse Cloud is cheaper than LangSmith, Braintrust, Arize, and Datadog Agent Observability." | 開発元の主張・未確認 |
+比較相手は LangSmith・Braintrust・Arize・Galileo・Datadog(AI エージェントの監視)で、開発元は違いを4点挙げる。MIT ライセンスであること、OpenTelemetry をそのまま扱えること、クラウド版と同じ規模で自前運用できること、特定の AI や枠組みに縛られないことである。さらに「典型的な作業量では、クラウド版は LangSmith・Braintrust・Arize・Datadog より安い」とも書く。比較の中身は別ページにあり、このページだけでは確かめられない(開発元の主張・未確認)。
 
-## ⑨ Wiki とのつながり
+## この Wiki のどの話とつながるの?
 
-**一行で**: [[LLM・AIエンジニアリング]] の⑧で、6機能の1つ「中の記録」を担う道具にあたる。
+[[LLM・AIエンジニアリング]] の、AI アプリを支える6つの機能のうち「中の記録」を担う道具にあたる。[[Building LangGraph (LangChain 2025)]] ではこの役を同社製品 LangSmith が担っていた。Langfuse は公開され自前でも運用できる代わりの選択肢で、連携先に LangChain も挙がる。
 
-**説明** — [[Building LangGraph (LangChain 2025)]] では、この役を同社製品 LangSmith が担っていた。Langfuse は公開・自前運用できる代わりの選択肢で、連携先に LangChain も挙がる。考え方の全体は [[LLMオブザーバビリティ(トレースと評価)]]、製品としては [[Langfuse]]。
+## 関連
+
+[[Langfuse]] / [[LLMオブザーバビリティ(トレースと評価)]] / [[What does a good trace look like (Langfuse)]] / [[Evaluation Core Concepts (Langfuse)]] / [[LLM・AIエンジニアリング]] / [[Building LangGraph (LangChain 2025)]]
+
+原典の名前(索引): Observability, AI Gateway, Evaluation(LLM-as-a-judge・heuristic functions・human review), Prompt management, Playground, Experiments, Human annotation(annotation queues・golden datasets), Cost and latency, hierarchical traces, gateway keys, ClickHouse, Redis queue, S3/blob storage, edge-cached prompts, Hobby plan, graduated pricing, billable unit, Docker Compose, Kubernetes(Helm), Terraform, project-level RBAC, audit logs, data retention policies, management APIs, query SDK, Halo, `SKILL.md`(github.com/langfuse/skills), Langfuse CLI, Langfuse MCP server, docs MCP server, llms.txt, SOC 2 Type II, ISO 27001, GDPR, HIPAA-ready region, FIPS 140-3 validated modules, hardened images, data masking

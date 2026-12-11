@@ -8,79 +8,53 @@ sources: ["raw/langfuse.com トップページ (2026-12-11取得).md", "raw/lang
 
 # Langfuse
 
-> [!abstract] ひとことで
-> AI を組み込んだアプリの動きを記録し、採点し、直すための基盤。全機能が MIT ライセンスで公開され、開発元のクラウドでも自前のサーバーでも動く。
+> **要するに何?** — AI を組み込んだアプリが中で何をしたかを書き留め、その出来に点数を付け、直すための道具一式である。中身はすべて公開されていて、開発元のクラウドでも自分のサーバーでも動かせる。
 
 ```mermaid
 flowchart LR
-  I["① 取り込み口<br>SDK・OpenTelemetry・AI Gateway"] --> T["② 記録する<br>trace"]
-  P["③ 指示文を管理<br>prompt"] --> T
-  T --> E["④ 採点する<br>score"]
-  D["⑤ 試験問題で比べる<br>dataset・experiment"] --> E
+  I["① 取り込み口<br>(専用の部品・標準の形式・中継点)"] --> T["② 作業の記録"]
+  P["③ 指示文の管理"] --> T
+  T --> E["④ 点数を付ける"]
+  D["⑤ 試験問題で比べる"] --> E
   E -->|"直す"| P
 ```
 
-## ① 何者か
+## 何をする道具なの?
 
-**一行で**: AI アプリの記録・採点・改善をまとめて扱う、公開された基盤(LLM エンジニアリング基盤)。
+AI アプリの記録・採点・改善をひとまとめに扱う、公開された基盤(LLM エンジニアリング基盤)である。自由に使い・改変してよい許諾(MIT ライセンス)のもとで、全機能が公開されている。開発元は「最も広く使われている公開の LLM エンジニアリング基盤」と名乗るが、これは自己申告である。サイトは https://langfuse.com/ 、ソースは https://github.com/langfuse/langfuse 。紹介ページの要約は [[Langfuse トップページ]]。
 
-**説明** — 開発元は「最も広く使われている公開の LLM エンジニアリング基盤」と自称する [N1]。自由に使い改変してよい許諾(MIT ライセンス)で、全機能が公開されている [N2]。紹介ページの要約は [[Langfuse トップページ]]。
+## 何ができるの?(図②〜⑤)
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| N1 | "the most widely adopted open-source LLM engineering platform"([[Langfuse トップページ]]) | 自己申告 |
-| N2 | all product features are MIT licensed。サイト https://langfuse.com/ 、リポジトリ https://github.com/langfuse/langfuse | 開発元の記載 |
+柱は、作業の記録(トレース)・採点(評価)・指示文の管理(プロンプト管理)と、試験問題での比較の4つである。開発元はほかに、指示文を本番の入力で試す画面、人が確認して正解データを作る流れ、費用と待ち時間の監視、後で述べる中継点を挙げ、計8機能として並べる。どれも単独で使え、組み合わせると強い、と開発元は書く。多くのチームは記録だけで始め、必要に応じて他を足す。記録の取り方は [[What does a good trace look like (Langfuse)]]、採点と比較は [[Evaluation Core Concepts (Langfuse)]]、考え方の全体は [[LLMオブザーバビリティ(トレースと評価)]]。
 
-## ② できること
+## 記録はどうやって取り込むの?(図①)
 
-**一行で**: 記録(トレース)・採点・指示文(プロンプト)の管理・試験問題での比較実験の4つが中心。
+3通りある。Python・TypeScript 向けの専用の部品(SDK)、業界標準の記録の形式(OpenTelemetry。Go・Java など他の言語はこちら)、AI への問い合わせを通す中継点(AI Gateway)である。中継点は、接続先と鍵を差し替えるだけで OpenAI・Anthropic への呼び出しをすべて記録する新機能で、使うかどうかは任意。連携先は100以上あり、LangChain・Vercel AI SDK・Claude Code・Cursor・Dify・n8n などを含む。
 
-**説明** — どれも単独で使えるが、組み合わせると強い [N3]。多くのチームは記録だけで始め、必要に応じて他の機能を足す [N4]。記録の取り方は [[What does a good trace look like (Langfuse)]]、採点と実験は [[Evaluation Core Concepts (Langfuse)]]、考え方の全体は [[LLMオブザーバビリティ(トレースと評価)]]。
+## 記録するとアプリが遅くならないの?
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| N3 | Observability・AI Gateway・Evaluation・Prompt management・Playground・Experiments・Human annotation・Cost and latency の8機能。"Every component works standalone"([[Langfuse トップページ]] L2・L3) | 開発元の記載 |
-| N4 | "Many teams start with tracing alone and adopt other features as they need them."([[Langfuse トップページ]] Q&A) | 開発元の記載 |
+開発元によれば遅くならない。専用の部品と OpenTelemetry による記録は裏で動き(非同期)、まとめて送るのでアプリを待たせない。中継点だけはアプリと AI の間の通り道に入るが、遅れを抑えるようにプログラム言語 Rust で作った、と書く。指示文は手元に取り置かれる(キャッシュ)ので、最初の取得のあとは遅れが出ない。いずれも開発元の記載で、第三者の計測はない。
 
-## ③ 記録の取り込み方
+## どこで動かせるの?
 
-**一行で**: 専用 SDK・業界標準の OpenTelemetry・中継点(AI Gateway)の3通り。
+開発元が運用するクラウド版と、自分の設備での運用(セルフホスト)の2通りである。クラウド版はデータの置き場所を米国・EU・日本、医療データ規制向けの地域(HIPAA 対応)から選べる。セルフホストは配置の道具(Docker Compose・Kubernetes・Terraform)で行い、開発元はクラウド版と同じ規模まで動くと書く。
 
-**説明** — 中継点は、接続先と鍵を差し替えるだけで AI への問い合わせを全部記録する新機能で、使わなくてもよい [N5]。連携先は100以上で、LangChain や Claude Code も含まれる [N6]。
+## いくらかかるの?
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| N5 | Python・TypeScript の native SDK、他言語は OpenTelemetry。AI Gateway は OpenAI・Anthropic の呼び出しを base URL と API key の差し替えで経由させる。optional([[Langfuse トップページ]] L4〜L6) | 開発元の記載 |
-| N6 | 100+ integrations(LangChain・Vercel AI SDK・Claude Code・Cursor・Dify・n8n ほか)([[Langfuse トップページ]] L7) | 開発元の記載 |
+クラウド版は無料プランが月5万単位まで使え、クレジットカードは要らない。有料プランは使うほど単価が下がる料金体系で、1回分の作業の記録・その中の1段・点数1つ・facet result(原典に説明なし)が、それぞれ1単位(billable unit)と数える。セルフホストは無料で使用量の上限がなく、主要機能も中継点もすべて使える。払うのは自分の設備代だけである。企業向けの有料版は、プロジェクト単位の権限管理・操作の記録・データ保存期間の決まり・管理用の窓口・応答時間の保証つきサポートを足す。
 
-## ④ 始め方と料金
+## どれくらい使われているの?
 
-**一行で**: クラウド版の無料プラン(月5万単位)か、無料・上限なしのセルフホストで始める。
+開発元の数字では、50,000社以上が使い、記録の段を月に1,100億件以上処理している。ほかに、米国の売上上位50社(Fortune 50。説明は出典外)のうち21社、技術者100,000人以上、とも書く。いずれも自己申告で、第三者による確認はない。
 
-**説明** — クラウド版は記録・採点などの件数を単位として数える従量課金で、無料枠にクレジットカードは要らない [N7]。自前運用は無料で、企業向けの有料プランは権限管理や操作の記録などを足す [N8]。
+## LangSmith と何が違うの?
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| N7 | free Hobby plan、50k units/月、no credit card。有料は graduated pricing、trace・observation・score・facet result が各1 billable unit([[Langfuse トップページ]] L16) | 開発元の記載 |
-| N8 | self-hosting は MIT で free・unlimited usage。Enterprise は project-level RBAC・audit logs・data retention policies・management APIs・SLA 付き support([[Langfuse トップページ]] L13・L15) | 開発元の記載 |
+役割は同じ「記録と採点」で、Langfuse は自由な許諾(MIT)・業界標準の形式にそのまま対応・クラウド版と同じ規模で自前でも動く・特定の AI や部品集に縛られない、の4点を違いに挙げる。LangSmith は、[[LangGraph]] を作る LangChain 社の記録の道具である。開発元は「代表的な作業量なら、Langfuse のクラウド版は LangSmith・Braintrust・Arize・Datadog より安い」とも書く。これは Langfuse 側の主張で未確認であり、LangSmith 側の資料や第三者の比較はまだ取り込んでいない。
 
-## ⑤ LangSmith との違い
+## 使うときに気をつけることは?
 
-**一行で**: 役割は同じ「記録と採点」で、Langfuse は許諾の自由さ・標準形式・自前でも同規模で動くことを違いに挙げる。
+記録の各段(observation)の名前は、決めたら変えないこと。採点・集計の画面・保存した絞り込みは名前で対象を探すので、名前を変えるとエラーも出さずに黙って外れる。原典は「名前はほかのプログラムとの約束事(API)のように扱え」と書く。同じ理由で、名前に実行ごとの値(`process-order-8945` など)や AI の名前を入れないよう勧める。詳しくは [[What does a good trace look like (Langfuse)]]。
 
-**説明** — LangSmith は、[[LangGraph]] を作る LangChain 社の製品である。開発元は「同じ作業量なら LangSmith より安い」とも書くが、これは Langfuse 側の主張で、LangSmith 側の資料や第三者の比較は取り込んでいない [N9]。
+## 関連
 
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| N9 | MIT licensed・OpenTelemetry native・Cloud と同規模で self-hostable・model- and framework-agnostic。Langfuse Cloud は representative workload で LangSmith より安い([[Langfuse トップページ]] L23) | 開発元の主張・未確認 |
-
-## ⑥ 使うときの注意
-
-**一行で**: 記録の段の名前は決めたら変えない。利用規模の数字は自己申告として読む。
-
-**説明** — 採点や集計は名前で対象を探すので、名前を変えるとエラーも出さずに黙って外れる [N10]。名前に実行ごとの値や AI の名前を入れないのも同じ理由である。
-
-| # | 記述(出典) | 確度 |
-|---|---|---|
-| N10 | 名前は "treat them like an API"。変えると evaluators・dashboard queries・saved filters が silently stop matching([[What does a good trace look like (Langfuse)]] T13〜T16) | 原典の記載 |
-| N11 | 50,000+ companies、110B+ observations/月 など([[Langfuse トップページ]] L21) | 自己申告・未検証 |
+[[LLMオブザーバビリティ(トレースと評価)]] / [[Langfuse トップページ]] / [[What does a good trace look like (Langfuse)]] / [[Evaluation Core Concepts (Langfuse)]] / [[LangGraph]] / [[LLM・AIエンジニアリング]]

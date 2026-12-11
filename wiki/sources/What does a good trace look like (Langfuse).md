@@ -8,117 +8,131 @@ sources: ["raw/langfuse.com What does a good trace look like (2026-12-11取得).
 
 # What does a good trace look like (Langfuse)
 
-> [!abstract] ひとことで
-> AI アプリの動きの記録(トレース)を、原因探しがしやすく、自動採点や集計が壊れない形で残すためのコツ集。柱は3つで、1回の作業を1まとまりにする、AI への問い合わせを1回ずつ分けて残す、名前を決めたら変えない。
+> **要するに何?** — AI アプリの動きの記録を、原因探しがしやすく、自動の採点や集計が壊れない形で残すためのコツ集である。柱は3つで、1回の作業を1まとまりにする、AI への問い合わせを1回ずつ分けて残す、名前を決めたら変えない。
 
 ```mermaid
 flowchart TB
-  S["① セッション<br>会話全体"] --> T1["② トレース<br>1回のやりとり"]
-  S --> T2["② トレース"]
-  T1 --> AG["③ agent / span"]
-  AG --> G1["generation"]
-  AG --> TL["tool"]
-  AG --> G2["generation"]
-  G1 -.->|"名前・入出力・付加情報"| E["④ 自動採点・集計・比較実験"]
+  S["① 会話全体"] --> T1["② 1回分の作業"]
+  S --> T2["② 1回分の作業"]
+  T1 --> AG["③ 手順を取り仕切る段"]
+  AG --> G1["AI への問い合わせ"]
+  AG --> TL["道具の呼び出し"]
+  AG --> G2["AI への問い合わせ"]
+  G1 -.->|"名前・入出力・付加情報"| E["④ 自動の採点・集計・比較実験"]
 ```
 
-## ⓪ このソースについて
+## このページは何?
 
-**一行で**: Langfuse 公式ドキュメントの1ページ(日付表記なし)。記録を取り始めた人向けに「うまく取れているか」の見方を説く。
+Langfuse 公式ドキュメントの1ページ(日付表記なし)で、記録を取り始めた人に「うまく取れているか」の見方を説く。2026-12-11 にサイトが用意する Markdown 版で取得した。Langfuse の機能を前提にしているが、中身の多くは他の道具でも通じる記録の設計論である。取得元: https://langfuse.com/docs/observability/best-practices
 
-**説明** — Langfuse の機能を前提にしているが、中身の多くは他の道具でも通じる記録の設計論である。取得元: https://langfuse.com/docs/observability/best-practices
+## なぜ記録の形にこだわるの?(図④)
 
-## ① 記録の形が大事な理由
+Langfuse の多くの機能が、記録の名前と入出力の上に乗っているからである。原典は「見た目だけの問題ではない」と言う。
 
-**一行で**: 自動採点・集計画面・比較実験が、記録の名前と入出力の上に乗っているから。
+- AI に採点させる仕組み(LLM-as-a-judge)は、段の名前と種類で対象を選び、その入出力を読む
+- 集計画面(ダッシュボード)は、名前で絞り込み・集計する
+- 試験データでの比較実験は、記録の入出力を実行の回ごとに並べて比べる
+- 一覧表の保存済みの表示は、名前と属性を参照する
 
-**説明** — AI に採点させる仕組み(LLM-as-a-judge)は段の名前と種類で対象を選んで入出力を読み、集計画面は名前で絞り込み、比較実験は入出力を回ごとに並べる [T1]。原典は「見た目の問題ではない」とし、形が整っていれば今日の原因探しが速くなり、名前と入出力が安定していれば、アプリを変えても採点や集計が動き続けるという [T2]。
+形が整っていれば今日の原因探しが速くなり、名前と入出力が安定していれば、アプリを変えても採点・集計・実験が動き続ける。
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| T1 | LLM-as-a-judge evaluators は observation を name と type で対象にし、input / output を読む。Dashboards は trace / observation の name で絞り込み・集計。Dataset experiments は trace の input / output を run 間で比較。tracing table の saved views は name と attributes を参照 | 原典の記載 |
-| T2 | "Trace structure is not just cosmetic"。stable names と meaningful input/output が evaluators・dashboards・experiments を動かし続ける | 原典の記載 |
+## 記録はどんな単位でまとめるの?(図①②)
 
-## ② 記録のまとめ方の単位
+3段の入れ子でまとめる。1つの段の記録(observation)を、作業の番号(`trace_id`)で1回分の作業の記録(トレース)に束ね、会話の番号(`session_id`)でさらに会話全体(セッション)に束ねる。
 
-**一行で**: 段(observation)→ 1回分の作業(trace)→ 会話全体(session)の3段の入れ子。
+## トレース1つには、どこまで入れるの?(図②)
 
-**説明** — 1つの段の記録(観測。observation)を、`trace_id` で1回分の作業の記録(トレース)に束ね、`session_id` でさらに会話全体(セッション)に束ねる [T3]。トレース1つの目安は、チャットの1往復、エージェントの1回の実行、資料1件の取り込み処理1回である [T4]。チャットなら1往復を1トレース・1会話を1セッションにする。会話がいつ終わるかは前もって分からず、1往復ずつなら小さく見やすいためである [T5]。
+ひとまとまりで完結する作業1回分を入れる。原典の例は、チャットの1往復(発言を受け、資料を探し、AI に問い合わせ、返す)、AI が自分で道具を呼びながら作業を進める仕組み(エージェント)の1回の実行(作業を受け、考え、道具を呼び、結果を出す)、資料1件の取り込み処理1回(分割し、検索用の数値に変え、保存する)である。
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| T3 | data model は3段: observations(individual steps)→ `trace_id` で traces → `session_id` で sessions | 原典の記載 |
-| T4 | trace = one self-contained unit of work。例: one chatbot turn / one agent run / one pipeline execution(chunked・embedded・stored) | 原典の記載 |
-| T5 | multi-turn conversation や、最終報告に流れ込む複数の agent run は session で束ねる。chatbot は one trace per turn・one session per conversation(終わりが事前に不明、per-turn だと trace が小さく session view で追いやすい) | 原典の記載 |
+何回も続く会話や、最終報告に流れ込む複数のエージェントの実行は、1つずつをトレースにして、セッションで束ねる。チャットなら1往復を1トレース、1会話を1セッションにする。会話がいつ終わるかは前もって分からず、1往復ずつならトレースが小さく、セッションの画面で追いやすいからである。
 
-## ③ 記録の木の点検
+Langfuse の画面では、トレースは記録の木と、エージェントの動きを表す図として表示される。
 
-**一行で**: 正しい種類・正しい入れ子・思考過程・雑音の4点を見る。
+## 段の種類は何にすればいいの?(図③)
 
-**説明** — まず各段の種類(observation type)を見る。AI への問い合わせを `generation` にしないと、費用や使ったモデル名が記録されない [T6]。道具の呼び出しは `tool` にすると、採点の対象として絞り込める [T7]。次に入れ子を見る。道具の呼び出しは、それを頼んだ問い合わせの兄弟として、手順を取り仕切る親の下に置く [T8]。そのうえで、推論型の AI が答える前に出す思考(thinking)が各問い合わせに残っているか [T9]、通信やデータベースの細かい段が木を汚していないか [T10] を見る。
+段の種類(observation type)を中身に合わせるべき(should)である。AI への問い合わせは `generation` にする。`generation` だけが費用・使用量・使ったモデルの情報を持て、トレースの会話表示を作れるからである。道具の呼び出しは `tool` にする。すると AI に採点させる仕組みを作るとき、道具の呼び出しだけを絞り込める。
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| T6 | LLM call → `generation`。cost・token usage・model information を持てる。trace の messages を作るのは generation だけ | 原典の記載(should) |
-| T7 | tool call → `tool`。LLM-as-a-judge 評価器作成時に tool observations で絞り込める。framework integrations は通常自動で付ける。手動計装は `as_type`(Python)/ `asType`(JS/TS) | 原典の記載 |
-| T8 | tool call は、その step を統括する `agent` または `span` observation の下に、要求した `generation` の sibling として置く。trace root に dangling させない | 原典の記載(should) |
-| T9 | thinking(= reasoning)を各 `generation` に "always capture"。特定の tool / endpoint を呼んだ理由のデバッグに instrumental | 原典の記載(always) |
-| T10 | HTTP observations、database queries、framework internals は clutter を足すことが多い(often)→ filter out できる | 原典の記載 |
+連携用の部品を使えば、種類はたいてい自動で付く。手で記録する場合は、Python では `as_type`、JS/TS では `asType` で指定する。
 
-## ④ エージェントの繰り返しの記録
+## 段の入れ子はどう組むの?(図③)
 
-**一行で**: 繰り返し全体を1つの記録で包まず、AI への問い合わせ1回ごとに `generation` を残し、道具の呼び出しと交互に並べる。
+道具の呼び出しは、その手順を取り仕切る親の段(`agent` か `span`)の下に、それを頼んだ AI への問い合わせの兄弟として置くべき(should)である。こうすると、各動作がどの手順に属するかが木に表れる。トレースの一番上にぶら下げたままにしない。連携用の部品はたいてい自動で正しく組む。
 
-**説明** — 全体を1つで包むと、見えるのは合計の費用と最後の答えだけになる [T11]。道具の結果を受けて毎回何を決めたか、なぜそう決めたか、どの道具の結果が AI の一度に読める量の上限(コンテキストウィンドウ)を食いつぶしたかが追えなくなる。最後の点は費用を下げるときに効く [T12]。
+## エージェントの繰り返しはどう記録するの?
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| T11 | "Beware of aggregating LLM calls." agent loop の各 model invocation を `generation` にし、要求した `tool` と interleave。ループ全体を最終出力だけ記録する1つの親 generation で包むのは避ける(avoid)。包むと見えるのは aggregated cost と final output のみ | 原典の記載(avoid) |
-| T12 | 包むと不可能になること: 各 tool result の後に agent が何を決めたか / 各判断の thinking / どの tool call が context window を blow up したか(cost 最適化に有用) | 原典の記載 |
+AI が道具を呼んでは結果を見て次を決める繰り返し(エージェントのループ)では、AI への問い合わせ1回ごとに `generation` を残し、頼んだ `tool` と交互に並べる。ループ全体を、最後の答えだけ記録する1つの親 `generation` で包むのは避ける(avoid)。
 
-## ⑤ 名前の付け方
+包むと見えるのは合計の費用と最後の答えだけになる。道具の結果ごとに何を決めたか、各判断の裏の思考、どの道具の呼び出しが AI の一度に読める量の上限(コンテキストウィンドウ)を食いつぶしたかが追えなくなる。最後の点は費用を下げるときに役立つ。
 
-**一行で**: 名前は外から呼ばれる窓口(API)と同じに扱い、決めたら変えない。
+## ほかに、記録の木で確かめることは?
 
-**説明** — 名前を変えると、それを指していた採点・集計・保存済みの絞り込みが、エラーも出さずに黙って外れるからである [T13]。名前は動詞から始めると、記録の木がそのまま「何をしたか」の説明として読める [T14]。実行ごとに変わる値を名前に入れると束ねて数えられなくなるので、その値は付加情報(metadata)へ回す [T15]。使った AI の名前も入れない。AI を替えた瞬間に全部が壊れ、AI の名前は別の欄にあるためである [T16]。
+2つある。1つ目は思考が残っているか。推論型の AI は答える前や道具を呼ぶ前に思考(thinking。reasoning とも呼ぶ)を出す。これは各 `generation` に必ず(always)残すべきである。なぜその道具を呼んだかを調べるのに欠かせないからである。
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| T13 | "treat them like an API": 名前が変わると evaluators・dashboard queries・saved filters が silently stop matching | 原典の記載 |
-| T14 | Use active language, verb first: `classify-intent`、`retrieve-context`、`generate-response`、`summarize-results` | 原典の記載 |
-| T15 | Keep dynamic values out of names: `process-order`(× `process-order-8945`、× `generate-response-retry-2`)。run 固有の値は metadata へ。OpenTelemetry が span 名に推奨する low-cardinality rule と同じ | 原典の記載 |
-| T16 | AI モデル名(`gpt-4o`、`claude-sonnet`)で名付けない。model は `generation` の別 attribute | 原典の記載 |
+2つ目は雑音がないか。通信(HTTP)の段、データベースの問い合わせ、枠組みの内部処理は、木を汚すだけで手がかりにならないことが多い(often)。見つけたら記録から除ける。
 
-## ⑥ 入力と出力の中身
+## 名前を変えると何が困るの?
 
-**一行で**: 見る人がひと目で判断できるもの(チャットなら利用者の発言と AI の返答)を入れる。
+名前を指していた採点・集計の問い合わせ・保存済みの絞り込みが、エラーも出さずに黙って外れる。だから原典は、名前を外から呼ばれる窓口(API)と同じに扱えと言う。名前は意図して選び、変えない前提で付ける。
 
-**説明** — 一番上の段(root observation)が特に大事で、トレース全体の入出力はここから取られ、一覧表・採点・比較実験がこれを読む [T17]。関数の引数の生データは入れず、付加情報へ回す。入力も出力もない段は、そもそも要るのかを疑う [T18]。よく見る段には、ひと目で判断するには何が要るかを考えて特に手をかける [T19]。
+## どんな名前を付ければいいの?
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| T17 | trace-level input / output は root observation から derive。tracing table に表示、evaluators が読み、dataset experiments が run 間比較。raw JSON の関数引数ではなく reviewer が一目で要るもの。raw payload は metadata へ | 原典の記載 |
-| T18 | operations は input と/または output を持つことを推奨(recommended)。どちらもない observation は不要か疑う | 原典の記載(recommended) |
-| T19 | generation の典型: chatbot = user message / assistant response、RAG = user query / generated answer、classification = 分類する text / predicted label。role-labeled messages で表示されない場合は supported message format を確認 | 原典の記載 |
+動作を表す名前を、動詞から始めて付ける(`classify-intent`、`retrieve-context`、`generate-response`、`summarize-results`)。こうすると木がそのまま「アプリが何をしたか」の説明として読め、特定の段も絞り込みやすい。
 
-## ⑦ 付けておくとよい属性
+実行ごとに変わる値は名前に入れない。`process-order` はよく、`process-order-8945` や `generate-response-retry-2` はだめである。名前は処理の種類を表すもので、1回の実行を表すものではないからで、入れると毎回新しい名前が生まれ、束ねることも絞ることもできなくなる。実行ごとの値は付加情報(metadata)へ回す。これは記録の業界標準(OpenTelemetry)が段の名前に勧める「値の種類を少なく保つ」規則と同じである。
 
-**一行で**: 付加情報・費用の3点・環境・利用者 ID・会話 ID の5つと、タグとスコアの使い分け。
+使った AI の名前(`gpt-4o`、`claude-sonnet`)も名前に入れない方がよい。AI を替えた瞬間に、その名前を指す絞り込み・採点・集計が全部壊れるからである。AI の名前は `generation` の別の欄に入る。
 
-**説明** — 付加情報(metadata)には、採点に使う正解、社内の依頼番号やアプリの版、検索の出どころ、生データ、人が確認するときの手がかりを入れる [T20]。費用を出すには `generation` に AI の名前・使用量・(任意で)費用を入れ、名前が料金表と一致している必要がある [T21]。本番・検証・開発の環境を分け [T22]、利用者 ID で「誰に一番お金がかかっているか」に答えられるようにする [T23]。会話を1つにつなげて見るには、全トレースに同じ会話 ID を付け、各問い合わせの入力にそれまでの会話をそのまま含める [T24]。後から決まるラベルは、作成時にしか付けられないタグではなく点数(スコア)で付ける [T25]。
+## 入力と出力には何を入れるの?
 
-| # | 原典の記述 | 確度 |
-|---|---|---|
-| T20 | metadata の例: Evaluation context(ground truth・expected behavior。evaluator の variable mapping で参照可)、Request context(internal request IDs・API route・app version・experiment variant・feature flags)、Retrieval context(data source・chunk 数・index)、Raw payloads、Annotation context。UI で metadata key により絞り込み可 | 原典の記載 |
-| T21 | generation に Model name(model pricing table で価格を引く。不一致だと自動計算不可)、Usage details(input・output・任意で cached tokens)、Cost details(任意。独自の価格契約で上書き) | 原典の記載 |
-| T22 | environment 属性(`production`・`staging`・`development`)でテストの trace が本番の dashboards・evaluations を汚さない | 原典の記載 |
-| T23 | user ID で per-user views: 誰が最も費用がかかるか、品質は利用者でどう違うか、特定の利用者の使い方 | 原典の記載 |
-| T24 | session: 全 trace に同じ `session_id` / `sessionId`。各 generation の input に過去の messages を role 付き(`system`・`user`・`assistant`・`tool`)で繰り返す。system messages だけでは turns はつながらない。tool call には一意の ID を付け、結果にも同じ ID。単発の要求・応答なら session は不要なことが多い | 原典の記載 |
-| T25 | named attributes(workflow・customer ID・experiment variant)は metadata、少数の独立したラベルは tags。tags は immutable で作成時に設定。後で決まるもの(LLM-as-a-judge の結果など)は scores。prompt を Langfuse で管理していれば generation に link して版ごとの指標を比較できる | 原典の記載 |
-| T26 | multi-modal: 利用者の画像は generation input の `user` message に、モデル生成の画像は output に。supported content part か Langfuse media reference を使う | 原典の記載 |
+見る人がひと目で判断できるものを入れる。どの処理も入力か出力の少なくとも一方を持つことが勧められ(recommended)、どちらもない段は要るのかを疑い、外すことも考える。
 
-## ⑧ Wiki とのつながり
+一番手をかけるべきは一番上の段(root observation)である。トレース全体の入出力はここから取られ、一覧表に出て、採点の仕組みが読み、比較実験で回ごとに比べられる。チャットなら利用者の発言を入力、AI の返答を出力にし、関数の引数の生データ(JSON)は入れない。よく見る段にも、「ひと目で判断するには何が要るか」を考えて手をかける。
 
-**一行で**: [[LLMオブザーバビリティ(トレースと評価)]] の、記録する側の中身にあたる。製品は [[Langfuse]]。
+## AI への問い合わせの入出力は、具体的に何にするの?
 
-**説明** — 「名前を窓口と同じに扱い、変えない」[T13] は、[[深いモジュール設計(Deep Modules)]] の、外から見える窓口を小さく安定させる考え方と通じる(出典外の対応づけ)。
+典型は次の3つである。チャットなら利用者の発言と AI の返答、資料を探してから答える仕組み(RAG)なら利用者の質問と生成した答え、分類なら分類する文章と予測したラベルである。たいていの入出力は、話し手の役割付きの会話として読みやすく表示できる。生データのまま表示されるなら、対応している会話の形式かを確かめる。
+
+## 付加情報(metadata)には何を入れるの?
+
+名前にも入出力にも合わないが、手がかりになるものを入れる。原典は5つ挙げる。
+- 採点用 — 正解(ground truth)や期待する振る舞い。採点の仕組みはデータの割り当てでこれを参照できる
+- 要求の情報 — 社内の依頼番号、処理した窓口の住所やアプリの版、有効だった実験の組や機能の切り替え。他のシステムと突き合わせ、段階公開ごとに絞り込める
+- 検索の情報 — RAG での出どころ、取り出した断片の数、引いた索引。検索の結果が悪い理由を調べるのに使う
+- 生データ — 入出力に入れると散らかる、要求・応答の丸ごと
+- 人の確認用 — 人が手で確認するときの判断材料
+
+画面では付加情報の項目名で絞り込める。
+
+## 費用を出すには何が要るの?
+
+`generation` に3つの情報が要る。使ったモデルの名前(Langfuse はこれで料金表を引くので、一致しないと費用を自動で計算できない)、使用量(入力と出力の、AI が文章を数える単位(トークン)の数。任意で、使い回した分のトークンも)、費用(任意。独自の価格契約があるときに自動計算を上書きする)である。たいていの連携用の部品はこれらを自動で記録する。
+
+## 本番と試験、利用者はどう見分けるの?
+
+環境の属性(`production`・`staging`・`development`)を付ける。試験の記録が本番の集計や採点を汚さないようにするためである。さらに利用者の ID を付けると利用者ごとの表示が使え、「誰に一番お金がかかっているか」「品質は利用者でどう違うか」「ある利用者はどう使っているか」に答えられる。
+
+## 会話はどうつないで見るの?(図①)
+
+関連するトレースをセッションで束ねると、やりとり全体を順に見返す画面が使える。向くのは、チャット、複数のエージェントが1つの成果物に寄与する場合(例: 5つのエージェントで報告書を作る)、人の確認を挟んで何回かの要求にまたがる作業である。1回の要求と応答で完結し、呼び出し間につながりがないならセッションは要らないことが多い。
+
+つなぐ手順は3つある。会話の全トレースに同じセッション ID(Python は `session_id`、JS/TS は `sessionId`)を付ける。各問い合わせの入出力を役割付き(`system`・`user`・`assistant`・`tool`)の会話として残し、後の問い合わせの入力にそれまでの会話と新しい発言を含める。AI が実際に見たとおりに残し、関係ない調査用の情報は付加情報へ回す。道具の呼び出しには一意の ID を付け、その結果にも同じ ID を付ける。
+
+## タグとスコアはどう使い分けるの?
+
+名前の付いた属性(作業の種類・顧客 ID・実験の組)は付加情報に、少数の独立したラベルは目印(タグ)にする。タグは作ったときにしか付けられず、後から変えられないので、前もって分かるラベルに使う。後から決まるラベル(AI による採点の結果など)は、点数(スコア)で付ける。集計画面の内訳を設計するときは、値の種類の数、分類が重ならないか、使っている版が対応する束ね方を考える。
+
+指示文(プロンプト)を Langfuse で管理していれば、それを `generation` に結び付けられる。どの版の指示文が使われたかが分かり、版ごとに指標を比べられる。
+
+## 画像はどう記録するの?
+
+利用者が渡した画像は問い合わせの入力の `user` の発言に、AI が作った画像は出力に入れる。形式は、対応している中身の部品か、Langfuse の添付ファイルの参照を使う。
+
+## この Wiki のどの話とつながるの?
+
+[[LLMオブザーバビリティ(トレースと評価)]] の、記録する側の中身にあたる。製品は [[Langfuse]]。「名前を窓口と同じに扱い、変えない」は、[[深いモジュール設計(Deep Modules)]] の、外から見える窓口を小さく安定させる考え方と通じる(出典外の対応づけ)。
+
+## 関連
+
+[[Langfuse]] / [[LLMオブザーバビリティ(トレースと評価)]] / [[Langfuse トップページ]] / [[Evaluation Core Concepts (Langfuse)]] / [[深いモジュール設計(Deep Modules)]]
+
+原典の名前(索引): observation, trace, session, `trace_id`, `session_id`, trace tree, agent graph, observation type, `generation`, `tool`, `agent`, `span`, `as_type` / `asType`, thinking / reasoning, root observation, metadata, ground truth, variable mapping, model pricing table, usage details(input / output / cached tokens), cost details, environment, user ID, session replay, tags, scores, low-cardinality, supported message format, content part, Langfuse media reference
